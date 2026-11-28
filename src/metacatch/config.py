@@ -161,9 +161,9 @@ class Formatter:
     min_string_width = 5
     colors = {}
     color_substitutions = {
-        ("@(", ")@"): ("{files}", "{reset}"),   # File names
-        ("<<", ">>"): ("{keys}<", ">{reset}"),  # Key names
-        ("#(", ")#"): ("{values}", "{reset}"),  # Values
+        "file":     ("@(", ")@", "", ""),
+        "key":      ("<<", ">>", "<", ">"),
+        "value":    ("#(", ")#", "", ""),
     }
 
     @classmethod
@@ -182,7 +182,7 @@ class Formatter:
         cls.colors = {}
         if not settings:
             return
-        for name in ("files", "keys", "values"):
+        for name in ("file", "key", "value"):
             color_name = settings.pop(name, None)
             if color_name is None:
                 cls.colors[name] = ""
@@ -192,7 +192,6 @@ class Formatter:
             except KeyError as e:
                 raise ValueError(f"Unknown color '{color_name}' for field {name}") from e
             cls.colors[name] = color
-        cls.colors["reset"] = Color.RESET
 
     def __init__(self, keys: list[str]|None = None, vals: list[str]|None = None, **kwargs):
         self.keys = keys or []
@@ -206,20 +205,16 @@ class Formatter:
     def colorize(cls, string: str, disable = False) -> str:
         """Replace color substitution markers in a string with ANSI codes"""
         disable = disable or not cls.colors
-        for (start, end), (start_code, end_code) in cls.color_substitutions.items():
+        for tag, (start, end, start_sub, end_sub) in cls.color_substitutions.items():
             count_start = string.count(start)
             count_end = string.count(end)
             if count_start != count_end:
                 raise ValueError(f"Unmatched format markers: {start} {end} in {string}")
             if count_start == 0:
                 continue
-            if disable:
-                start_sub = start_code.format(files="", keys="", values="", reset="")
-                end_sub = end_code.format(files="", keys="", values="", reset="")
-            else:
-                start_sub = start_code.format_map(cls.colors)
-                end_sub = end_code.format_map(cls.colors)
-            string = string.replace(start, start_sub).replace(end, end_sub)
+            start_col = "" if disable else cls.colors.get(tag, "")
+            end_col = Color.RESET if start_col else ""
+            string = string.replace(start, start_col+start_sub).replace(end, end_sub+end_col)
         return string
 
     @classmethod
@@ -268,19 +263,27 @@ class Formatter:
         return ", ".join(out) + tail
 
     @classmethod
+    def tag(cls, string: str, tag: str) -> str:
+        """Add a color format tag to a string"""
+        if tag not in cls.color_substitutions:
+            raise ValueError(f"Unknown color tag: {tag}")
+        start, end, _, _ = cls.color_substitutions[tag]
+        return f"{start}{string}{end}"
+
+    @classmethod
     def filename(cls, filename: str, width: int|None = None) -> str:
         """Format a filename for display"""
-        return f"@({cls.fit(filename, cls.width(width, 2))[1:-1]})@"
+        return cls.tag(f"{cls.fit(filename, cls.width(width, 2))[1:-1]}", "file")
 
     @classmethod
     def keyname(cls, key: str) -> str:
         """Format a key name for display"""
-        return f"<<{key}>>"
+        return cls.tag(key, "key")
 
     @classmethod
     def value(cls, val, width: int|None = None) -> str:
         """Format a value for display"""
-        return f"#({cls.fit(val, width)})#"
+        return cls.tag(cls.fit(val, width), "value")
 
     @classmethod
     def fit(cls, val, width: int|None = None) -> str:
@@ -288,7 +291,7 @@ class Formatter:
         width = cls.width(width)
         # For sets & dicts, convert to list and just replace brackets with braces
         if isinstance(val, (set, dict)):
-            out = f"#({{{cls.fit(sorted(val), width)[1:-1]}}})#"
+            out = f"{{{cls.fit(sorted(val), width)[1:-1]}}}"
         # For tuples, convert to list and just replace brackets with parentheses
         elif isinstance(val, tuple):
             # Pairs are probably k-v pairs, format as "k: v" and truncate the value

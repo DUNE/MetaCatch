@@ -245,8 +245,11 @@ def remove_category(path: str):
     except metacat.webapi.PermissionDeniedError:
         print("Modifying MetaCat categories requires admin privileges!")
         sys.exit(1)
-    except metacat.webapi.NotFoundError:
-        print(f"Cannot remove nonexistent category {path}")
+    except metacat.webapi.NotFoundError as e:
+        if e.Message == "Category path not specified":
+            print(f"Trying to remove category with empty path ({repr(path)})")
+        else:
+            print(f"Cannot remove nonexistent category {path}")
         return
     except metacat.webapi.BadRequestError as e:
         if e.Message.startswith(f"Category {path} has subcategories: "):
@@ -283,7 +286,9 @@ def create_category(path: str, spec: dict):
         print("Modifying MetaCat categories requires admin privileges!")
         sys.exit(1)
     except metacat.webapi.NotFoundError as e:
-        if e.Message.startswith("Parent category ") and e.Message.endswith(" does not exist"):
+        if e.Message == "Category path not specified":
+            print(f"Trying to create category with empty path ({repr(path)})")
+        elif e.Message.startswith("Parent category ") and e.Message.endswith(" does not exist"):
             parent = e.Message[16:-15]
             print(f"Cannot create category {path} because parent {parent} does not exist")
         else:
@@ -338,6 +343,8 @@ def update_category(path: str, spec: dict):
     except metacat.webapi.NotFoundError as e:
         if e.Message == "Category not found":
             print(f"Cannot update nonexistent category {path}")
+        elif e.Message == "Category path not specified":
+            print(f"Trying to update category with empty path ({repr(path)})")
         else:
             print(f"Cannot update category {path}: {e}")
         sys.exit(1)
@@ -364,8 +371,9 @@ def update_category(path: str, spec: dict):
     # Success?
     print(f"Updated category {path}")
 
-def check_auth(minutes: float = 5):
+def check_auth(admin: bool = False, minutes: float = 5):
     """Check if the user is authenticated with the MetaCat server"""
+    # Check whether the the user is authenticated
     try:
         response = client.auth_info()
     except metacat_auth.AuthenticationError:
@@ -375,8 +383,22 @@ def check_auth(minutes: float = 5):
     user, expiration = response
     if not isinstance(expiration, (int, float)):
         print("You are not currently authenticated with the MetaCat server.\n",
-              "Please run 'metacat auth login' before attempting to modify categories.")
+                "Please run 'metacat auth login' before attempting to modify categories.")
         sys.exit(1)
+    # Check whether the user has admin privileges if requested
+    if admin:
+        # Attempt to create an unspecified category
+        try:
+            client.create_category()
+        # If the user is not an admin, it will return a PermissionDeniedError
+        except metacat.webapi.PermissionDeniedError:
+            print(f"User {user} does not have admin privileges on the MetaCat server.\n",
+                  "Please switch accounts or contact the data management team for assistance.")
+            sys.exit(1)
+        # Otherwise, it will return a NotFoundError which can be ignored
+        except metacat.webapi.NotFoundError:
+            pass
+    # Check whether the authentication is about to expire
     remaining = (expiration - datetime.datetime.now().timestamp()) / 60
     if remaining < minutes:
         print(f"Current authentication expires in {int(remaining)} minutes.\n",
@@ -385,7 +407,7 @@ def check_auth(minutes: float = 5):
 
 def apply_changes(added: dict, changed: dict, deleted: dict):
     """Apply the changes to the MetaCat database"""
-    check_auth()
+    check_auth(admin=True)
     go = input("Apply these changes to the MetaCat database? (yes/no): ")
     if go.lower() not in ("yes", "y"):
         print("Changes not applied.")

@@ -21,7 +21,7 @@ class KeyFormatter(Formatter):
         # Value formatters
         "vi":   lambda k, w: Formatter.value(k.orig_val, w),
         "vf":   lambda k, w: Formatter.value(k.value, w),
-        "v":    lambda k, w: Formatter.value(k.val_str(w)),
+        "v":    lambda k, w: Formatter.tag(k.val_str(w), "value"),
         "vs":   lambda k, w: Formatter.value(k.vals, w),
         "vo":   lambda k, w: Formatter.options(k.vals, w),
         "vd":   lambda k, w: k.spec.describe(k.value) or "no description",
@@ -201,7 +201,7 @@ class MetaKey:
         # original ~ (option1, option2, ... (+n))
         if len(self.vals) > 1:
             width = Formatter.width(width, -3, 0.4) # -3 for " ~ "
-            opts = Formatter.fit(self.vals, width)
+            opts = Formatter.fit(self.vals, 1)
             return f"{Formatter.fit(self.orig_val, width)} ~ ({opts[1:-1]})"
         # original
         if self.vals[0] == self.orig_val and type(self.vals[0]) == type(self.orig_val):
@@ -627,22 +627,16 @@ class MetaDict:
         """Run any checks defined in the specification on the MetaDict"""
         self.checks = []
         metadata = ChainMap(self, file_data) #type: ignore
-        # Check for missing required categories
-        for category, spec in specification.categories.items():
-            if not spec.required or any(k.startswith(category + ".") for k in self):
-                continue
-            msg = f"Missing required category '{category}'"
-            self.checks.append(EM(ES.CRITICAL, EF.KEY_REQUIRED, msg))
         # Run any checks defined in the key specifications
+        prefix = "{k} ({vf})  Check failed: "
         for key in self.items():
-            for check, expr in key.spec.checks:
+            for expr, sev, msg in key.spec.checks:
                 try:
-                    if expr(ChainMap({"self": key.value}, metadata)):
+                    if not expr(ChainMap({"self": key.value}, metadata)):
                         continue
                 except Exception: # pylint: disable=broad-exception-caught
                     pass
-                check = check.replace("self", key.name)
-                self.checks.append(EM(ES.CRITICAL, EF.KEY_REQUIRED, f"Failed check ({check})"))
+                self.checks.append(EM(sev, EF.VAL_INVALID, prefix + msg, KeyFormatter(key)))
 
     def report(self, fix: bool = False) -> ER:
         """Return a list of (severity, message) tuples for all keys above the threshold"""

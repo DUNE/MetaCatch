@@ -150,9 +150,9 @@ field_widths:
 colorization:
     enabled: true           # Enable colorized output
     fields:
-        files:      CYAN    # Color for file names
-        keys:       CYAN    # Color for keys
-        values:     WHITE   # Color for values
+        file:       CYAN    # Color for file names
+        key:        CYAN    # Color for keys
+        value:      WHITE   # Color for values
     error_severities:
         CRITICAL:   RED
         ERROR:      YELLOW

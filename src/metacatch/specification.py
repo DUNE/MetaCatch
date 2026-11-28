@@ -8,7 +8,7 @@ from collections import defaultdict, ChainMap
 import metacat.webapi as metacat #pylint: disable=import-error
 from metacatch import config, keytypes, expression, fuzzy, __version__
 from metacatch.keytypes import KeyType
-from metacatch.config import EF
+from metacatch.config import EF, ES
 
 synchronization = {}
 categories = {}
@@ -335,13 +335,26 @@ class KeySpec:
             if not self.type.check(spec['default']):
                 raise SpecError("Default value is of the wrong type")
             self.fixes[None] = spec['default']
-        self.checks = [(c, expression.parse(c)) for c in spec.get("checks", [])]
+        self.checks = self.set_checks(spec.get("checks", {}))
         bad_params = spec.keys() - self.params
         if len(bad_params) == 1:
             raise SpecError(f"Invalid parameter for {self.desc}: {repr(bad_params.pop())}")
         if bad_params:
             param_str = ", ".join(repr(p) for p in sorted(bad_params))
             raise SpecError(f"Invalid parameters for {self.desc}: {param_str}")
+
+    def set_checks(self, checks: dict) -> list:
+        """Load any extra checks for the key from the specification"""
+        out = []
+        for expr, msg in checks.items():
+            severity = ES.CRITICAL
+            for sev in (ES.CRITICAL, ES.ERROR, ES.WARNING, ES.INFO):
+                if msg.startswith(sev.name):
+                    severity = sev
+                    msg = msg[len(sev.name)+1:].lstrip()
+                    break
+            out.append((expression.parse(expr), severity, msg))
+        return out
 
     def set_status(self, status: str):
         """Set the status of the key"""
@@ -904,9 +917,9 @@ def verify_spec():
             raise SpecError(f"Key '{key}' replacement chain ends on invalid key {chain[1:]}")
     # Verify that keys with checks have valid expressions
     for key, spec in meta_keys.items():
-        for check, expr in spec.checks:
+        for expr, _, _ in spec.checks:
             if errors := expr.errors(ChainMap({"self": spec}, file_keys, meta_keys)):
-                raise SpecError(f"Key '{key}': check '{check}':\n  " + "\n  ".join(errors))
+                raise SpecError(f"Key '{key}': check '{expr}':\n  " + "\n  ".join(errors))
 
 def extract_field(spec_dict: dict, field: str, extras: list[str], name: str) -> dict:
     """Extract a field from the specification dictionary, including any extra fields"""

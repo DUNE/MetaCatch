@@ -171,7 +171,7 @@ CONDITIONS:
 #       merge:          merging behavior for multiple files, see below (default: strict)
 #       default:        default value for missing required keys (default: None)
 #       fixes:          mapping of incorrect values to corrected values
-#       checks:         list of additional checks, see below
+#       checks:         additional validation checks, see below
 
 # Keys that are logically boolean are often stored as integers (1, 0) or strings ("yes", "no").
 # To support this, boolean keys accept an additional attribute:
@@ -239,11 +239,14 @@ CONDITIONS:
 # The dict merge methods delete dict keys with conflicting values, for union this throws an error.
 
 # The checks attribute allows more complex cross-key validation rules to be specified.
-# It consists of a list of boolean expression strings, similar to condition expressions.
-# As before, expressions may refer to any metadata key or file property as a variable.
-# Check expressions may also use 'self' as a shorthand to refer to the key in question.
+# It consists of a map of boolean expression strings to an associated error message.
+# As with conditions, expressions may refer to any metadata key or file property as a variable.
+# Check expressions may also use 'self' as a shorthand for the value of the key in question.
 # Checks are only evaluated for keys that exist, and are ignored for missing keys.
 # However, any missing required keys will be added first so their checks will also be evaluated.
+# Checks should be False for valid files, any that evaluate to True will print their error.
+# The error messages should be formatted as "SEVERITY  Message", where SEVERITY is one of:
+#   CRITICAL, ERROR, WARNING, INFO
 
 # Note that deprecated and retired designations only apply to MetaCatch, not to MetaCat.
 # Using MetaCatch for client-side validation, the behavior is as follows:
@@ -483,7 +486,12 @@ core.run_type:
         "fardet":                           "Far Detector, obsolete (pre-2020)"
     fixes:
         "protodune-hd":                     "hd-protodune"
-    checks: ["self == namespace"]
+    checks:
+        "namespace not in [self, 'testpro'] and not namespace.startswith('user')":
+            "ERROR      The namespace should match the run_type for production data"
+        "namespace != self and namespace in ['testpro', 'usertests']":
+            "WARNING    Test namespace should be changed to match the run_type for production"
+        
 
 core.runs:
     description: "List of run numbers contained in the file"
@@ -545,18 +553,25 @@ core.end_time:
     description: "Unix UTC time at which the process that created the file ended"
     type: float
     merge: max
+    checks:
+        "self < core.start_time":
+            "CRITICAL   The end time must be after the start time"
 
 core.subruns:
     description: "List of subrun numbers included (not useful for multi-run files)"
     type: set[int]
     merge: union
-    checks: ["len(core.runs) == 1"]
+    checks:
+        "len(core.runs) != 1":
+            "WARNING    Subruns are only useful for single-run files, use runs_subruns"
 
 core.events:
     description: "List of event numbers included (not useful for multi-run files)"
     type: set[int]
     merge: union
-    checks: ["len(core.runs_subruns) == 1"]
+    checks: 
+        "len(core.runs_subruns) != 1":
+            "WARNING    Events are only useful for single-run files"
 
 core.first_event_number:
     description: "First event number in the file"
@@ -570,6 +585,9 @@ core.last_event_number:
     required: raw
     type: int
     merge: max
+    checks:
+        "self < core.first_event_number":
+            "CRITICAL   The last event number must be after the first event number"
 
 ################################################################################
 #                         Simulation & Reconstruction                          #
@@ -610,7 +628,9 @@ core.application:
     description: "Full name of the application, formatted as 'family.name'"
     required: application output
     type: str
-    checks: ["self == core.application.family + '.' + core.application.name"]
+    checks:
+        "self != core.application.family + '.' + core.application.name":
+            "CRITICAL   The application name should be formatted as 'family.name'"
 
 core.application.family:
     description: "Broad category of the application that produced the file"
@@ -636,13 +656,17 @@ origin.applications.versions:
     description: "Mapping from application names to associated DUNESW version"
     required: origin
     type: dict[str, str]
-    checks: ["self.keys() == set(origin.applications.names)"]
+    checks:
+        "self.keys() != set(origin.applications.names)":
+            "CRITICAL   The keys in the versions dictionary must match the application names"
 
 origin.applications.config_files:
     description: "Mapping from application names to associated configuration file"
     required: origin
     type: dict[str, str]
-    checks: ["self.keys() == set(origin.applications.names)"]
+    checks:
+        "self.keys() != set(origin.applications.names)":
+            "CRITICAL   The keys in the config_files dictionary must match the application names"
 
 ################################################################################
 #                             Monte Carlo - General                            #
