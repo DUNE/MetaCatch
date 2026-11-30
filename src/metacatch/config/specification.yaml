@@ -23,7 +23,7 @@
 # - conditions: Enable conditionally required keys, see the conditions section below.
 
 SYNCHRONIZATION:
-    version:    0.26.11.25
+    version:    0.26.11.30
     optional:   false
     retired:    false
     restricted: false
@@ -607,7 +607,7 @@ dune.config_file:
     description: "The top level configuration used to produce the file"
     required: root-tuple
     type: str
-    pattern: '.*\..*'
+    pattern: '^.*\..*$' # *.*
 
 dune.workflow:
     description: "Dictionary of workflow information produced by the JustIn system"
@@ -688,7 +688,7 @@ dune_mc.gen_fcl_filename:
     description: "Generator fcl file used to produce the simulation"
     #required: Monte Carlo
     type: str
-    pattern: '.*\.fcl'
+    pattern: '^.*\.fcl$' # *.fcl
 
 dune_mc.detsyst_fcl_filename:
 

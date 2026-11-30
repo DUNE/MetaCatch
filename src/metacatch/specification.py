@@ -740,7 +740,7 @@ class ParamKeySpec(KeySpec):
         if self.max is not None and val > self.max:
             return [self.max], errors | EF.VAL_MAX
         # Check if the value matches the regex pattern
-        if self.pattern is not None and not re.fullmatch(self.pattern, val):
+        if self.pattern is not None and not re.match(self.pattern, val):
             return [self.pattern], errors | EF.VAL_PATTERN
         # If we get here, the value passed all checks
         return [val], errors
