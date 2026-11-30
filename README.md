@@ -50,24 +50,12 @@ options:
 
 ## Server-Side MetaData Validation
 
-The MetaCat server-side validation does not use the MetaCatch metadata specification directly, instead it uses a separate set of validation rules stored in the database.  This means that any updates to the specification need to be manually uploaded to the server to take effect.  
+The MetaCat server-side validation does not use the MetaCatch metadata specification directly, instead it uses a separate set of validation rules stored in the database.  This means that any updates to the specification need to be manually uploaded to the server to take effect.  MetaCatch therefore includes a "metacatch-sync" command that automatically checks for changes to the spec and optionally updates the definitions in the database.
 
-MetaCatch therefore also includes a "metacatch-sync" command, which will check for differences between the client-side and server-side specs and optionally upload any changes to the server.  It can currently run in three different modes:
-  - minimal: Only includes required keys, all categories set to unrestricted
-  - basic:   Only includes keys with full definitions, all categories set to unrestricted
-  - full:    Includes all known keys, categories set to restricted by default
+The sync script originally had several modes, these have now been moved into the spec itself as a series of synchronization flags:
+  - optional:  Includes full specifications for non-required keys.  Otherwise, optional keys are omitted or given placeholder definitions with no constraints if the category is restricted.
+  - retired:  
 
-```
-usage: metacatch-sync [-h] {minimal,basic,full}
-
-Synchronize the MetaCatch specification with the online MetaCat database
-
-positional arguments:
-  {minimal,basic,full}  Synchronization mode (default: minimal)
-
-options:
-  -h, --help            show this help message and exit
-```
 
 ## Legal
 
