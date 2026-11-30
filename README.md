@@ -54,8 +54,23 @@ The MetaCat server-side validation does not use the MetaCatch metadata specifica
 
 The sync script originally had several modes, these have now been moved into the spec itself as a series of synchronization flags:
   - optional:  Includes full specifications for non-required keys.  Otherwise, optional keys are omitted or given placeholder definitions with no constraints if the category is restricted.
-  - retired:  
+  - retired:  Creates black-list definitions for retired keys or categories by either defining an empty list of valid values or creating a restricted category with the keys omitted.
+  - restricted:  Sets categories to restricted by default, otherwise categories will be unrestricted.  Explicitly setting individual categories to restricted or open will override this default.
+  - conditions:  Enables conditional required flags (required keys in optional categories).  Otherwise, all conditionally-required keys will have required set to false.
 
+## Versioning
+
+The MetaCatch package uses semantic versioning of the form major.minor.patch.  Starting with version 1.0.0, these components will have the following meanings:
+  - major:  Breaking changes that involve changes to the spec file format.
+  - minor:  New package features or changes that do **not** modify the spec.
+  - patch:  Bug fixes and changes that do not change the core functionality.
+
+The spec file itself has a separate versioning scheme, so that changes to the spec can be largely decoupled from updates to the validation script.  There won't necessarily be a clear distinction between major spec updates and minor patches, so it uses a combination of semantic and date-based versioning of the form version.YY.MM.DD\[p\].  These components have the following meanings:
+  - version is the same as the MetaCatch major version meant to read the spec.
+  - YY.MM.DD is the date of the update, as 2-digit 0-padded year.month.day.
+  - \[p\] is an optional letter to differentiate patches released on the same day, e.g. 1.26.11.30a > 1.26.11.30
+
+Starting with version 1.0.0, MetaCatch will be able to download an updated spec file and use it to validate against, as long as the major versions are compatible.  The spec version is appended to the core category description in the MetaCat database, allowing easy comparison between the server-side and client-side versions.  
 
 ## Legal
 
