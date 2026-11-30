@@ -340,22 +340,7 @@ core.data_tier:
         "flow-calibration":
         "caf":
         "caf-analysis":
-        "genie":
-        "genie-event-generator":
-        "genie-spill-build-rock-overlay":
-        "reco_pandora":
-        "reco_spine":
-        "spill-builder-full":
-        "spill-builder-overlay":
-        "spill-builder-singles":
-        "convert2h5-full":
-        "convert2h5-overlay":
-        "convert2h5-singles":
-        "hadd":
-        "hadd-rock":
         "physics-ntuple":
-        "tms-reco-full":
-        "tms-reco-readout-full":
         "test":
     warnings:
         "caf-flat":                 "Flat caf files (use core.format_variant instead)"
@@ -366,12 +351,28 @@ core.data_tier:
         "stage1":                   "Use a more descriptive name, obsolete? (2024)"
         "stage2":                   "Use a more descriptive name, obsolete? (2024)"
     errors:
-        "dc1input":                 "Obsolete (pre-2020)"
-        "root-hist":                "Obsolete (pre-2020)"
-        "sliced":                   "Obsolete (pre-2020)"
+        "genie":                            "Old Near Detector Data"
+        "genie-event-generator":            "Old Near Detector Data"
+        "genie-spill-build-rock-overlay":   "Old Near Detector Data"
+        "reco_pandora":                     "Old Near Detector Data"
+        "reco_spine":                       "Old Near Detector Data"
+        "spill-builder-full":               "Old Near Detector Data"
+        "spill-builder-overlay":            "Old Near Detector Data"
+        "spill-builder-singles":            "Old Near Detector Data"
+        "convert2h5-full":                  "Old Near Detector Data"
+        "convert2h5-overlay":               "Old Near Detector Data"
+        "convert2h5-singles":               "Old Near Detector Data"
+        "hadd":                             "Old Near Detector Data"
+        "hadd-rock":                        "Old Near Detector Data"
+        "tms-reco-full":                    "Old Near Detector Data"
+        "tms-reco-readout-full":            "Old Near Detector Data"
+        # Old values
+        "dc1input":                         "Obsolete (pre-2020)"
+        "root-hist":                        "Obsolete (pre-2020)"
+        "sliced":                           "Obsolete (pre-2020)"
     fixes:
-        "pandora_info":             "pandora-info"
-        "trigger-primitives":       "trigprim"
+        "pandora_info":                     "pandora-info"
+        "trigger-primitives":               "trigprim"
 
 core.event_count:
     description: "Number of events contained in the file"
@@ -395,16 +396,16 @@ core.file_format:
     required: true
     type: str
     options:
-        "binary":       "Raw binary data"
-        "root":         "ROOT file containg arbitrary objects"
-        "artroot":      "ROOT file containing art objects"
-        "rootntuple":   "ROOT file containing n-tuples"
-        "hdf5":         "HDF5 file format"
-        "tar":          "Tar archive of multiple files"
+        "binary":                   "Raw binary data"
+        "root":                     "ROOT file containg arbitrary objects"
+        "artroot":                  "ROOT file containing art objects"
+        "rootntuple":               "ROOT file containing n-tuples"
+        "hdf5":                     "HDF5 file format"
+        "tar":                      "Tar archive of multiple files"
     errors:
-        "unknown":      "Please specify a file format"
+        "unknown":                  "Please specify a file format"
     fixes:
-        "tfile":        "root"
+        "tfile":                    "root"
 
 core.file_type:
     description: "Flag distinguishing between real and simulated data"
@@ -431,61 +432,62 @@ core.run_type:
     type: str
     options:
         "test":
-        "protodune-sp":                     "ProtoDUNE Single Phase"
+        "protodune-sp":             "ProtoDUNE Single Phase"
         "iceberg":
         "hd-coldbox":
         "vd-coldbox":
         "vd-coldbox-bottom":
         "vd-coldbox-pixels":
-        "hd-protodune":                     "ProtoDUNE Horizontal Drift"
-        "vd-protodune":                     "ProtoDUNE Vertical Drift"
+        "hd-protodune":             "ProtoDUNE Horizontal Drift"
+        "vd-protodune":             "ProtoDUNE Vertical Drift"
         "vd-protodune-top":
         "dc25-vd-protodune":
-        "neardet-2x2-lar":
-        "neardet-2x2-lar-charge":
-        "neardet-2x2-lar-light":
-        "neardet-2x2-lar-charge-light":
+        "neardet-2x2-lar":          "Near Detector 2x2 Liquid Argon w/ Charge & Light"
+        "neardet-2x2-lar-charge":   "Near Detector 2x2 Liquid Argon w/ Charge Readout"
+        "neardet-2x2-lar-light":    "Near Detector 2x2 Liquid Argon w/ Light Readout"
         "neardet-2x2-minerva":
-        "neardet-fsd-lar-charge":
-        "neardet-fsd-lar-light":
-        "neardet-fsd-lar-charge-light": 
-        "neardet-lar-tms-sand":
-        "fardet-hd":                        "Far Detector Horizontal Drift"
-        "fardet-vd":                        "Far Detector Vertical Drift"
+        "neardet-fsd-lar":          "NearDet Full-Scale Demonstrator LAr w/ Charge & Light"
+        "neardet-fsd-lar-charge":   "NearDet Full-Scale Demonstrator LAr w/ Charge Readout"
+        "neardet-fsd-lar-light":    "NearDet Full-Scale Demonstrator LAr w/ Light Readout"
+        "neardet-lar-tms-sand":     "Near Detector Complex w/ all 3 Submodules"
+        "fardet-hd":                "Far Detector Horizontal Drift"
+        "fardet-vd":                "Far Detector Vertical Drift"
         "ehn1-beam-np02":
         "ehn1-beam-np04":
     warnings:
-        "physics":                          "Please indicate the source detector"
+        "physics":                  "Please indicate the source detector"
         # Old values
-        "justin-tutorial":                  "JustIn tutorial, obsolete? (2024)"
-        "vd-coldbox-top":                   "Obsolete? (2024)"
-        "neardet-2x2":                      "Near Detector 2x2, obsolete? (2023)"
-        "protodune-dp":                     "ProtoDUNE Dual Phase, obsolete? (2023)"
-        "dc4-hd-protodune":                 "Obsolete? (2022)"
-        "dc4-vd-coldbox-bottom":            "Obsolete? (2022)"
-        "dc4-vd-coldbox-top":               "Obsolete? (2022)"
-        "fardet-sp":                        "Far Detector Single Phase, obsolete? (2022)"
-        "lbnf_beam":                        "Obsolete? (2022)"
-        "neardet":                          "Near Detector, obsolete? (2022)"
-        "neardet-lar":                      "Near Detector Liquid Argon, obsolete? (2022)"
-        "vd-protodune-pds":                 "Obsolete? (2022)"
-        "np04_vst":                         "Obsolete? (2021)"
+        "justin-tutorial":          "JustIn tutorial, obsolete? (2024)"
+        "vd-coldbox-top":           "Obsolete? (2024)"
+        "neardet-2x2":              "Near Detector 2x2, obsolete? (2023)"
+        "protodune-dp":             "ProtoDUNE Dual Phase, obsolete? (2023)"
+        "dc4-hd-protodune":         "Obsolete? (2022)"
+        "dc4-vd-coldbox-bottom":    "Obsolete? (2022)"
+        "dc4-vd-coldbox-top":       "Obsolete? (2022)"
+        "fardet-sp":                "Far Detector Single Phase, obsolete? (2022)"
+        "lbnf_beam":                "Obsolete? (2022)"
+        "neardet":                  "Near Detector, obsolete? (2022)"
+        "neardet-lar":              "Near Detector Liquid Argon, obsolete? (2022)"
+        "vd-protodune-pds":         "Obsolete? (2022)"
+        "np04_vst":                 "Obsolete? (2021)"
     errors:
-        "neardet-2x2-lar-caf":              "Use data_tier='caf' and format_variant='caf'"
-        "neardet-2x2-lar-caf-flat":         "Use data_tier='caf' and format_variant='flat'"
+        "neardet-2x2-lar-caf":              "Use data_tier='caf' & format_variant='caf'"
+        "neardet-2x2-lar-caf-flat":         "Use data_tier='caf' & format_variant='flat'"
         "neardet-2x2-lar-reco":             "This should be a data_tier"
-        "neardet-2x2-lar-genie":            "Use data_tier='genie'?"
-        "neardet-2x2-lar-genie-ghep":       "Use data_tier='genie', or new data_tier?"
-        "neardet-2x2-lar-genie-gtrac":      "Use data_tier='genie', or new data_tier?"
-        "neardet-2x2-lar-genie-rootracker": "Use data_tier='genie', or new data_tier?"
-        "neardet-lar-genie":                "Use data_tier='genie'?"
-        "neardet-lar-genie-rootracker":     "Use data_tier='genie', or new data_tier?"
+        "neardet-2x2-lar-genie":            "This should be a data_tier"
+        "neardet-2x2-lar-genie-ghep":       "This should be a data_tier"
+        "neardet-2x2-lar-genie-gtrac":      "This should be a data_tier"
+        "neardet-2x2-lar-genie-rootracker": "This should be a data_tier"
+        "neardet-lar-genie":                "This should be a data_tier"
+        "neardet-lar-genie-rootracker":     "This should be a data_tier"
         # Old values
         "311":                              "Obsolete (pre-2020)"
         "311_dp_light":                     "Obsolete (pre-2020)"
         "fardet":                           "Far Detector, obsolete (pre-2020)"
     fixes:
         "protodune-hd":                     "hd-protodune"
+        "neardet-2x2-lar-charge-light":     "neardet-2x2-lar"
+        "neardet-fsd-lar-charge-light":     "neardet-fsd-lar"
     checks:
         "namespace not in [self, 'testpro'] and not namespace.startswith('user')":
             "ERROR      The namespace should match the run_type for production data"
@@ -511,8 +513,8 @@ retention.status:
     type: str
     default: "active"
     options:
-        "active":   "Permanent file"
-        "virtual":  "Temporary file"
+        "active":                   "Permanent file"
+        "virtual":                  "Temporary file"
 
 retention.class:
     description: "Flag used to determine retention status"
@@ -528,8 +530,8 @@ retention.class:
         "user":
         "other":
     warnings:
-        "simulation":       "Obsolete? (2023)"
-        "study":            "Obsolete? (2023)"
+        "simulation":               "Obsolete? (2023)"
+        "study":                    "Obsolete? (2023)"
 
 ################################################################################
 #                         Optional but Fairly Standard                         #
@@ -541,8 +543,8 @@ core.format_variant:
     type: str
     default: "caf"
     options:
-        "caf":          "Hierarchical caf format"
-        "flat":         "Flattened flatcaf format"
+        "caf":                      "Hierarchical caf format"
+        "flat":                     "Flattened flatcaf format"
 
 core.start_time:
     description: "Unix UTC time at which the process that created the file started"
@@ -730,8 +732,8 @@ beam.polarity:
     description: "Beam polarity"
     type: int
     options:
-        1:      "Neutrino mode"
-        -1:     "Antineutrino mode"
+        1:                          "Neutrino mode"
+        -1:                         "Antineutrino mode"
 
 ################################################################################
 #                                   Merging                                    #
@@ -889,7 +891,7 @@ online.triggerconfig:
 misc.file_partition:
 x.end_time:
 x.start_time:
-x.content_status:       core.file_content_status
+x.content_status:                   core.file_content_status
 
 #--------------------- Last Seen in 2023 - Maybe Obsolete? --------------------#
 
@@ -905,7 +907,7 @@ dune_mc.beam_flux_id:
 dune_mc.beam_polarity:
 dune_mc.generators_version:
 lbnf_mc.horncurrent:
-origin.worker_id:   core.process_id
+origin.worker_id:                   core.process_id
 x.user:
 x.group:
 x.application:
@@ -964,8 +966,8 @@ online.run:
 online.runnumber:
 online.subrun:
 online.timestamp:
-misc.process_id:        core.process_id
-misc.content_status:    core.file_content_status
+misc.process_id:                    core.process_id
+misc.content_status:                core.file_content_status
 
 # This key was originally 'file.2x2_sim.version', which is a syntax error in MetaCat
 # I cannot query it and haven't seen it used, so I don't know how old it is but it seems uncommon
