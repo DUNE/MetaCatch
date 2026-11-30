@@ -889,7 +889,7 @@ online.triggerconfig:
 misc.file_partition:
 x.end_time:
 x.start_time:
-x.content_status:
+x.content_status:       core.file_content_status
 
 #--------------------- Last Seen in 2023 - Maybe Obsolete? --------------------#
 
@@ -905,8 +905,7 @@ dune_mc.beam_flux_id:
 dune_mc.beam_polarity:
 dune_mc.generators_version:
 lbnf_mc.horncurrent:
-misc.parents:
-origin.worker_id:
+origin.worker_id:   core.process_id
 x.user:
 x.group:
 x.application:
@@ -965,6 +964,8 @@ online.run:
 online.runnumber:
 online.subrun:
 online.timestamp:
+misc.process_id:        core.process_id
+misc.content_status:    core.file_content_status
 
 # This key was originally 'file.2x2_sim.version', which is a syntax error in MetaCat
 # I cannot query it and haven't seen it used, so I don't know how old it is but it seems uncommon
@@ -973,6 +974,20 @@ file.sim_2x2.version:
 ################################################################################
 #                          Known Bad or Obsolete Keys                          #
 ################################################################################
+
+#-------------- Old Metadata Keys That are Now File Data Fields ---------------#
+
+misc.file_id:
+    description: "Unique file identifier, replaced by fid"
+    status: retired
+
+misc.create_date:
+    description: "Creation date of the file, replaced by created_timestamp?"
+    status: retired
+
+misc.parents:
+    description: "List of parent files, replaced by parents"
+    status: retired
 
 #--------------------- Prototypes of origin.applications ----------------------#
 
