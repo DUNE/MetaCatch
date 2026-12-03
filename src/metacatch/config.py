@@ -537,13 +537,14 @@ class ErrorMessage:
         """Reset the formatted message to its original state"""
         self.out.clear()
 
-    def insert_label(self, label: str):
+    def insert_label(self, label: str) -> "ErrorMessage":
         """Insert a label at the beginning of the second chunk"""
         if len(self.raw) < 2:
             self.raw.append(label)
         else:
             self.raw[1] = f"{label} {self.raw[1][0].lower()}{self.raw[1][1:]}"
         self.reset()
+        return self
 
     def log(self):
         """Log the error message"""
@@ -629,9 +630,13 @@ class ErrorReport:
             ES.CRITICAL:    "failed validation with crital errors",
         }
         sev = self.severity
-        head = "Merged file " if self.merged else "Input file "
         tail = f" {status_messages[sev]}{'!' if sev < VERBOSITY else ':'}"
-        body = Formatter.colorize(Formatter.filename(self.name, -len(head)-len(tail)))
+        if self.name:
+            head = "Merged file " if self.merged else "Input file "
+            body = Formatter.colorize(Formatter.filename(self.name, -len(head)-len(tail)))
+        else:
+            head = "Defaults"
+            body = ""
         print(f"{head}{body}{tail}")
         if sev < VERBOSITY:
             return
