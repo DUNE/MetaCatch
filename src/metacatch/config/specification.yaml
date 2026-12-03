@@ -23,7 +23,7 @@
 # - conditions: Enable conditionally required keys, see the conditions section below.
 
 SYNCHRONIZATION:
-    version:    0.26.11.30
+    version:    0.26.12.03
     optional:   false
     retired:    false
     restricted: false
@@ -783,6 +783,11 @@ merge.chunk:
     description: "Chunk number for this file (if splitting a large merge)"
     type: int
 
+merge.group:
+    description: "Group number for this file, replaced by skip & limit"
+    status: retired
+    type: int
+
 merge.pass:
     description: "Pass number for multi-stage merges"
     type: int
@@ -817,6 +822,8 @@ dune.daq_test:
 
 #----------------- Still in Use in 2026 - Definitely Current ------------------#
 
+core.high_voltage:
+core.xe_ppm:
 art.file_format_era:
 art.file_format_version:
 art.first_event:                    core.first_event_number
@@ -974,7 +981,7 @@ misc.content_status:                core.file_content_status
 file.sim_2x2.version:
 
 ################################################################################
-#                          Known Bad or Obsolete Keys                          #
+#                           Retired or Invalid Keys                            #
 ################################################################################
 
 #-------------- Old Metadata Keys That are Now File Data Fields ---------------#
@@ -985,6 +992,14 @@ misc.file_id:
 
 misc.create_date:
     description: "Creation date of the file, replaced by created_timestamp?"
+    status: retired
+
+misc.update_date:
+    description: "Last update date of the file, replaced by updated_timestamp?"
+    status: retired
+
+misc.update_user:
+    description: "User who last updated the file, replaced by updated_by?"
     status: retired
 
 misc.parents:
