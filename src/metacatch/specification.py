@@ -654,7 +654,6 @@ class OptionKeySpec(KeySpec):
         vals, errors = super().check(value)
         if not vals or errors & EF.VAL_NONE:
             return vals, errors
-        orig_val = value
         value = vals[0]
         # If the value is retired, suggest the list of valid options
         if value in self.bad_options:
@@ -666,7 +665,7 @@ class OptionKeySpec(KeySpec):
         # If the key is invalid, suggest valid or deprecated options using fuzzy matching
         errors |= EF.VAL_INVALID
         good_opts = set(self.val_options) | set(self.old_options)
-        matches = fuzzy.match(orig_val, good_opts)
+        matches = fuzzy.match(value, good_opts)
         for opts, err in [(self.val_options, EF.NONE), (self.old_options, EF.VAL_DEPRECATED)]:
             vals = [v for v,_ in matches if v in opts]
             if vals:
@@ -793,15 +792,15 @@ def close_keys(key: str, value, init: str = "") -> list[tuple[str, int]]:
             dist += len(chain)
         match_dict[match] = min(dist, match_dict.get(match, float('inf')))
     matches = sorted(match_dict.items(), key=lambda x: x[1])
+    # Check for value errors and filter out matches with unrecoverable values
+    errs = {m: meta_keys[m].check(value) for m,_ in matches}
+    matches = [m for m in matches if len(errs[m[0]][0]) == 1]
     # If there is no ambiguity, return the results
     if len(matches) <= 1:
         return matches
-    # Check if the value is valid for any of the remaining keys
-    errs = {m: meta_keys[m].check(value) for m,_ in matches}
     # Try to disambiguate filtering out bad matches in order of severity
     for condition in [
         lambda m: not meta_keys[m].retired,             # retired keys
-        lambda m: len(errs[m][0]) == 1,                 # unrecoverable values
         lambda m: not errs[m][1] & EF.VAL_RETIRED,      # retired values
         lambda m: not errs[m][1] & ~EF.VAL_DEPRECATED,  # value errors
         lambda m: meta_keys[m].current,                 # deprecated keys
