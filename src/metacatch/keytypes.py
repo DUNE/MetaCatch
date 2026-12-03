@@ -2,6 +2,10 @@
 
 from metacatch import merge
 
+# Allowed truthy and falsey values for boolean metadata keys
+TRUTHY_VALS = {1, "1", "true",  "yes", "on",  "good", "t", "y"}
+FALSEY_VALS = {0, "0", "false", "no",  "off", "bad",  "f", "n"}
+
 # Mappings from the type names in the specification to actual Python types
 BASIC_TYPES = {
     "str":      str,
@@ -52,12 +56,10 @@ ALLOWED_CONVERSIONS = {
 
 def safe_bool(value):
     """Convert semantically to a boolean, if possible"""
-    true_values = {1, "true", "yes", "on", "t", "y"}
-    false_values = {0, "false", "no", "off", "f", "n"}
     normalized = value.lower() if isinstance(value, str) else value
-    if normalized in true_values:
+    if normalized in TRUTHY_VALS:
         return True
-    if normalized in false_values:
+    if normalized in FALSEY_VALS:
         return False
     raise ValueError(f"Could not convert {type(value).__name__} to bool: {repr(value)}")
 
