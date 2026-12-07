@@ -198,6 +198,22 @@ class Category():
         """Return True if the category is open"""
         return self.type == CatType.OPEN
 
+    @property
+    def retired(self):
+        """Return True if the category is retired"""
+        return self.type == CatType.RETIRED
+
+    def __lt__(self, other):
+        """Order categories for display"""
+        # Put required categories first
+        if self.required != other.required:
+            return self.required
+        # Put retired categories last
+        if self.retired != other.retired:
+            return not self.retired
+        # Otherwise, sort by name
+        return self.name < other.name
+
     def require(self):
         """Mark the category as required"""
         if self.type == CatType.RETIRED:
@@ -304,6 +320,46 @@ class Category():
             if required:
                 spec["required"] = True
             out["keys"][param] = spec
+        return out
+
+    def html(self):
+        """Return an HTML representation of the category and its keys"""
+        level = self.name.count('.') + 1
+        indent = '  '*level
+        # Start with header row including category name, description, and type
+        out = f"{indent}<div class=\"row\">\n"
+        out += f"{indent}  <h{level}>{self.name}</h{level}>\n"
+        out += f"{indent}  <h{level+1}>{self.description or '(no description)'}</h{level+1}>\n"
+        lbl = self.type.name.lower() if self.type != CatType.DEFAULT else ""
+        out += f"{indent}  <h{level+1}>{lbl}</h{level+1}>\n"
+        out += f"{indent}</div>\n"
+        # If the category has subcategories, add a details section for them
+        if self.children:
+            n_children = len(self.children)
+            out += f"{indent}<details>\n"
+            lbl = "1 subcategory" if n_children == 1 else f"{n_children} subcategories"
+            out += f"{indent}  <summary><h{level+1}>{lbl}</h{level+1}></summary>\n"
+            for child in self.children:
+                out += child.html()
+            out += f"{indent}</details>\n"
+        # If the category has keys, add a details section for them
+        if self.keys:
+            n_keys = len(self.keys)
+            out += f"{indent}<details>\n"
+            lbl = "1 key" if n_keys == 1 else f"{n_keys} keys"
+            out += f"{indent}  <summary><h{level+1}>{lbl}</h{level+1}></summary>\n"
+            for param in sorted(self.keys):
+                name = f"{self.name}.{param}"
+                key = meta_keys.get(name)
+                if key is None:
+                    desc = f"Replaced by {replaced_keys[name]}"
+                    out += f"{indent}  <div class=\"row\">\n"
+                    out += f"{indent}    <h3>{name}</h3>\n"
+                    out += f"{indent}    <h4>{desc}</h4>\n"
+                    out += f"{indent}  </div>\n"
+                else:
+                    out += key.html(name, indent + '  ')
+            out += f"{indent}</details>\n"
         return out
 
 class KeySpec:
@@ -439,6 +495,15 @@ class KeySpec:
                 out.pop("type", None)
         return out
 
+    def html(self, name: str, indent: str = "") -> str:
+        """Return an HTML representation of the key"""
+        out = f"{indent}<div class=\"row\">\n"
+        out += f"{indent}  <h3>{name}</h3>\n"
+        out += f"{indent}  <h4>{self.description or '(no description)'}</h4>\n"
+        out += f"{indent}  <h4>{self.type}</h4>\n"
+        out += f"{indent}</div>\n"
+        return out
+
     def fix(self, value):
         """Get the fixed value for a key, if any"""
         try:
@@ -566,6 +631,15 @@ class BoolKeySpec(KeySpec):
         out["values"] = {self.true, self.false}
         return out
 
+    def html(self, name: str, indent: str = "") -> str:
+        """Return an HTML representation of the key"""
+        out = f"{indent}<div class=\"row\">\n"
+        out += f"{indent}  <h3>{name}</h3>\n"
+        out += f"{indent}  <h4>{self.description or '(no description)'}</h4>\n"
+        out += f"{indent}  <h4>bool ({repr(self.true)}, {repr(self.false)})</h4>\n"
+        out += f"{indent}</div>\n"
+        return out
+
     def check(self, value) -> tuple[list, EF]:
         """Check if a value is valid for the key"""
         # Check for None values first, since they are not valid booleans
@@ -648,6 +722,38 @@ class OptionKeySpec(KeySpec):
         out["values"] = self.val_options.keys() | self.old_options.keys()
         return out
 
+    def html(self, name: str, indent: str = "") -> str:
+        """Return an HTML representation of the key"""
+        out = f"{indent}<div class=\"row\">\n"
+        out += f"{indent}  <h3>{name}</h3>\n"
+        out += f"{indent}  <h4>{self.description or '(no description)'}</h4>\n"
+        out += f"{indent}  <h4>{self.type}</h4>\n"
+        out += f"{indent}</div>\n"
+
+        n_opts = len(self.val_options) + len(self.old_options) + len(self.bad_options)
+        out += f"{indent}<details>\n"
+        lbl = "1 option" if n_opts == 1 else f"{n_opts} options"
+        out += f"{indent}  <summary><h4>{lbl}</h4></summary>\n"
+        for opt, desc in sorted(self.val_options.items()):
+            out += f"{indent}  <div class=\"row\">\n"
+            out += f"{indent}    <h4>{repr(opt)}</h4>\n"
+            out += f"{indent}    <h5>{desc or '(no description)'}</h5>\n"
+            out += f"{indent}  </div>\n"
+        for opt, desc in sorted(self.old_options.items()):
+            out += f"{indent}  <div class=\"row\">\n"
+            out += f"{indent}    <h4>{repr(opt)}</h4>\n"
+            out += f"{indent}    <h5>{desc or '(no description)'}</h5>\n"
+            out += f"{indent}    <h5>(deprecated)</h5>\n"
+            out += f"{indent}  </div>\n"
+        for opt, desc in sorted(self.bad_options.items()):
+            out += f"{indent}  <div class=\"row\">\n"
+            out += f"{indent}    <h4>{repr(opt)}</h4>\n"
+            out += f"{indent}    <h5>{desc or '(no description)'}</h5>\n"
+            out += f"{indent}    <h5>(retired)</h5>\n"
+            out += f"{indent}  </div>\n"
+        out += f"{indent}</details>\n"
+        return out
+
     def check(self, value) -> tuple[list, EF]:
         """Check if the value is valid according to the key's specification"""
         # Do standard type checking and conversion
@@ -724,6 +830,24 @@ class ParamKeySpec(KeySpec):
             out["max"] = self.max
         if self.pattern is not None:
             out["pattern"] = self.pattern
+        return out
+
+    def html(self, name: str, indent: str = "") -> str:
+        """Return an HTML representation of the key"""
+        out = f"{indent}<div class=\"row\">\n"
+        out += f"{indent}  <h3>{name}</h3>\n"
+        out += f"{indent}  <h4>{self.description or '(no description)'}</h4>\n"
+        type_str = str(self.type)
+        if self.pattern is not None:
+            type_str += f" ~ {repr(self.pattern)}"
+        if self.min is not None and self.max is not None:
+            type_str += f" in [{repr(self.min)}, {repr(self.max)}]"
+        elif self.min is not None:
+            type_str += f" >= {repr(self.min)}"
+        elif self.max is not None:
+            type_str += f" <= {repr(self.max)}"
+        out += f"{indent}  <h4>{type_str}</h4>\n"
+        out += f"{indent}</div>\n"
         return out
 
     def check(self, value) -> tuple[list, EF]:
@@ -1022,6 +1146,15 @@ def export() -> dict:
     if optional:
         cats = "\n  ".join(sorted(optional))
         print(f"Skipping {len(optional)} optional categories:\n  {cats}")
+    return out
+
+def html() -> str:
+    """Convert the specification to HTML for display in a web browser"""
+    top_cats = (spec for cat, spec in categories.items() if cat is not None and '.' not in cat)
+    out = "<body>\n"
+    for cat in sorted(top_cats):
+        out += cat.html()
+    out += "</body>\n"
     return out
 
 def load():

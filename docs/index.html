@@ -1,0 +1,2325 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<style>
+  details {
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    font-family: sans-serif;
+  }
+  summary {
+    font-weight: bold;
+    cursor: pointer;
+    list-style: none; /* Hides default arrow in some browsers */
+  }
+  summary::-webkit-details-marker {
+    display: none; /* Hides default arrow in Safari/Chrome */
+  }
+  summary::before {
+    content: "+ ";
+    font-weight: bold;
+  }
+  details[open] summary::before {
+    content: "− ";
+  }
+  details[open] summary {
+    margin-bottom: 0.5rem;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 0.5rem;
+  }
+  details > summary > h1,
+  details > summary > h2,
+  details > summary > h3,
+  details > summary > h4 {
+    display: inline;
+    margin: 0;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 400px 1fr max-content;
+    align-items: center;
+  }
+  .row > *:nth-child(3n) {
+    justify-self: end;
+    text-align: right;
+  }
+</style>
+
+<head>
+  <meta charset="UTF-8">
+  <title>DUNE MetaData Specification</title>
+</head>
+
+<body>
+  <div class="row">
+    <h1>core</h1>
+    <h2>Core metadata keys</h2>
+    <h2>restricted</h2>
+  </div>
+  <details>
+    <summary><h2>1 subcategory</h2></summary>
+    <div class="row">
+      <h2>core.application</h2>
+      <h3>(no description)</h3>
+      <h3></h3>
+    </div>
+    <details>
+      <summary><h3>3 keys</h3></summary>
+      <div class="row">
+        <h3>core.application.family</h3>
+        <h4>Broad category of the application that produced the file</h4>
+        <h4>str</h4>
+      </div>
+      <div class="row">
+        <h3>core.application.name</h3>
+        <h4>Name of the specific application that produced the file</h4>
+        <h4>str</h4>
+      </div>
+      <div class="row">
+        <h3>core.application.version</h3>
+        <h4>Version of the application that produced the file</h4>
+        <h4>str</h4>
+      </div>
+    </details>
+  </details>
+  <details>
+    <summary><h2>31 keys</h2></summary>
+    <div class="row">
+      <h3>core.application</h3>
+      <h4>Full name of the application, formatted as 'family.name'</h4>
+      <h4>str</h4>
+    </div>
+    <div class="row">
+      <h3>core.application_version</h3>
+      <h4>Replaced by core.application.version</h4>
+    </div>
+    <div class="row">
+      <h3>core.campaign</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>core.data_stream</h3>
+      <h4>Type of data-taking</h4>
+      <h4>str</h4>
+    </div>
+    <details>
+      <summary><h4>33 options</h4></summary>
+      <div class="row">
+        <h4>'antineutrino'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'beam'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'calibration'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'commissioning'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'cosmics'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'g4beamline'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'hvramp'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'laser'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'linjc'</h4>
+        <h5>Minerva light injection</h5>
+      </div>
+      <div class="row">
+        <h4>'neutrino'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'numib'</h4>
+        <h5>Minerva numi beam</h5>
+      </div>
+      <div class="row">
+        <h4>'numil'</h4>
+        <h5>Minerva numi beam with interspersed light injection data</h5>
+      </div>
+      <div class="row">
+        <h4>'numip'</h4>
+        <h5>Minerva numi beam with interspersed pedestal data</h5>
+      </div>
+      <div class="row">
+        <h4>'pdstl'</h4>
+        <h5>Minerva pedestal</h5>
+      </div>
+      <div class="row">
+        <h4>'physics'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'simulation'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'source'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'test'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'test_flourine18_source'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'test_hv_ramp'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'test_hv_ramp_above_nominal'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'test_hv_ramp_down'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'test_no_hv'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'test_pump'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'test_reduced_top_flow'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'test_scans'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'trigprim'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'noise'</h4>
+        <h5>Obsolete? (2020)</h5>
+        <h5>(deprecated)</h5>
+      </div>
+      <div class="row">
+        <h4>'out1'</h4>
+        <h5>Please use a more descriptive name</h5>
+        <h5>(deprecated)</h5>
+      </div>
+      <div class="row">
+        <h4>'pedestal'</h4>
+        <h5>Same as pdstl? Obsolete? (2022)</h5>
+        <h5>(deprecated)</h5>
+      </div>
+      <div class="row">
+        <h4>'study'</h4>
+        <h5>Obsolete? (2023)</h5>
+        <h5>(deprecated)</h5>
+      </div>
+      <div class="row">
+        <h4>'None'</h4>
+        <h5>Please specify a value!</h5>
+        <h5>(retired)</h5>
+      </div>
+      <div class="row">
+        <h4>'out2'</h4>
+        <h5>Obsolete (pre-2020)</h5>
+        <h5>(retired)</h5>
+      </div>
+    </details>
+    <div class="row">
+      <h3>core.data_tier</h3>
+      <h4>Step in data processing sequence</h4>
+      <h4>str</h4>
+    </div>
+    <details>
+      <summary><h4>47 options</h4></summary>
+      <div class="row">
+        <h4>'binary-raw'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'caf'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'caf-analysis'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'decoded-raw'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'detector-simulated'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'detsim'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'dst-reconstructed'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'edep-sim'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'flow'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'flow-calibration'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'full-reconstructed'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'generated'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'hit-reconstructed'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'packet-raw'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'pandora-reconstruction'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'physics-ntuple'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'raw'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'reco-recalibrated'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'root-tuple'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'root-tuple-virtual'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'simulated'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'test'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'trigprim'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'caf-flat'</h4>
+        <h5>Flat caf files (use core.format_variant instead)</h5>
+        <h5>(deprecated)</h5>
+      </div>
+      <div class="row">
+        <h4>'caf-flat-analysis'</h4>
+        <h5>Flat caf analysis files (use core.format_variant instead)</h5>
+        <h5>(deprecated)</h5>
+      </div>
+      <div class="row">
+        <h4>'pandora-info'</h4>
+        <h5>Obsolete? (2024)</h5>
+        <h5>(deprecated)</h5>
+      </div>
+      <div class="row">
+        <h4>'sam-user'</h4>
+        <h5>The data_tier should describe the processing stage</h5>
+        <h5>(deprecated)</h5>
+      </div>
+      <div class="row">
+        <h4>'stage1'</h4>
+        <h5>Use a more descriptive name, obsolete? (2024)</h5>
+        <h5>(deprecated)</h5>
+      </div>
+      <div class="row">
+        <h4>'stage2'</h4>
+        <h5>Use a more descriptive name, obsolete? (2024)</h5>
+        <h5>(deprecated)</h5>
+      </div>
+      <div class="row">
+        <h4>'convert2h5-full'</h4>
+        <h5>Old Near Detector Data</h5>
+        <h5>(retired)</h5>
+      </div>
+      <div class="row">
+        <h4>'convert2h5-overlay'</h4>
+        <h5>Old Near Detector Data</h5>
+        <h5>(retired)</h5>
+      </div>
+      <div class="row">
+        <h4>'convert2h5-singles'</h4>
+        <h5>Old Near Detector Data</h5>
+        <h5>(retired)</h5>
+      </div>
+      <div class="row">
+        <h4>'dc1input'</h4>
+        <h5>Obsolete (pre-2020)</h5>
+        <h5>(retired)</h5>
+      </div>
+      <div class="row">
+        <h4>'genie'</h4>
+        <h5>Old Near Detector Data</h5>
+        <h5>(retired)</h5>
+      </div>
+      <div class="row">
+        <h4>'genie-event-generator'</h4>
+        <h5>Old Near Detector Data</h5>
+        <h5>(retired)</h5>
+      </div>
+      <div class="row">
+        <h4>'genie-spill-build-rock-overlay'</h4>
+        <h5>Old Near Detector Data</h5>
+        <h5>(retired)</h5>
+      </div>
+      <div class="row">
+        <h4>'hadd'</h4>
+        <h5>Old Near Detector Data</h5>
+        <h5>(retired)</h5>
+      </div>
+      <div class="row">
+        <h4>'hadd-rock'</h4>
+        <h5>Old Near Detector Data</h5>
+        <h5>(retired)</h5>
+      </div>
+      <div class="row">
+        <h4>'reco_pandora'</h4>
+        <h5>Old Near Detector Data</h5>
+        <h5>(retired)</h5>
+      </div>
+      <div class="row">
+        <h4>'reco_spine'</h4>
+        <h5>Old Near Detector Data</h5>
+        <h5>(retired)</h5>
+      </div>
+      <div class="row">
+        <h4>'root-hist'</h4>
+        <h5>Obsolete (pre-2020)</h5>
+        <h5>(retired)</h5>
+      </div>
+      <div class="row">
+        <h4>'sliced'</h4>
+        <h5>Obsolete (pre-2020)</h5>
+        <h5>(retired)</h5>
+      </div>
+      <div class="row">
+        <h4>'spill-builder-full'</h4>
+        <h5>Old Near Detector Data</h5>
+        <h5>(retired)</h5>
+      </div>
+      <div class="row">
+        <h4>'spill-builder-overlay'</h4>
+        <h5>Old Near Detector Data</h5>
+        <h5>(retired)</h5>
+      </div>
+      <div class="row">
+        <h4>'spill-builder-singles'</h4>
+        <h5>Old Near Detector Data</h5>
+        <h5>(retired)</h5>
+      </div>
+      <div class="row">
+        <h4>'tms-reco-full'</h4>
+        <h5>Old Near Detector Data</h5>
+        <h5>(retired)</h5>
+      </div>
+      <div class="row">
+        <h4>'tms-reco-readout-full'</h4>
+        <h5>Old Near Detector Data</h5>
+        <h5>(retired)</h5>
+      </div>
+    </details>
+    <div class="row">
+      <h3>core.end_time</h3>
+      <h4>Unix UTC time at which the process that created the file ended</h4>
+      <h4>float</h4>
+    </div>
+    <div class="row">
+      <h3>core.end_time_utc_text</h3>
+      <h4>core.end_time in UTC text format (last used in 2023)</h4>
+      <h4>str</h4>
+    </div>
+    <div class="row">
+      <h3>core.event_count</h3>
+      <h4>Number of events contained in the file</h4>
+      <h4>int >= 0</h4>
+    </div>
+    <div class="row">
+      <h3>core.events</h3>
+      <h4>List of event numbers included (not useful for multi-run files)</h4>
+      <h4>set[int]</h4>
+    </div>
+    <div class="row">
+      <h3>core.file_content_status</h3>
+      <h4>Status of the file</h4>
+      <h4>str</h4>
+    </div>
+    <details>
+      <summary><h4>3 options</h4></summary>
+      <div class="row">
+        <h4>'bad'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'good'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'recovered'</h4>
+        <h5>(no description)</h5>
+      </div>
+    </details>
+    <div class="row">
+      <h3>core.file_format</h3>
+      <h4>Format of the data</h4>
+      <h4>str</h4>
+    </div>
+    <details>
+      <summary><h4>7 options</h4></summary>
+      <div class="row">
+        <h4>'artroot'</h4>
+        <h5>ROOT file containing art objects</h5>
+      </div>
+      <div class="row">
+        <h4>'binary'</h4>
+        <h5>Raw binary data</h5>
+      </div>
+      <div class="row">
+        <h4>'hdf5'</h4>
+        <h5>HDF5 file format</h5>
+      </div>
+      <div class="row">
+        <h4>'root'</h4>
+        <h5>ROOT file containg arbitrary objects</h5>
+      </div>
+      <div class="row">
+        <h4>'rootntuple'</h4>
+        <h5>ROOT file containing n-tuples</h5>
+      </div>
+      <div class="row">
+        <h4>'tar'</h4>
+        <h5>Tar archive of multiple files</h5>
+      </div>
+      <div class="row">
+        <h4>'unknown'</h4>
+        <h5>Please specify a file format</h5>
+        <h5>(retired)</h5>
+      </div>
+    </details>
+    <div class="row">
+      <h3>core.file_type</h3>
+      <h4>Flag distinguishing between real and simulated data</h4>
+      <h4>str</h4>
+    </div>
+    <details>
+      <summary><h4>9 options</h4></summary>
+      <div class="row">
+        <h4>'detector'</h4>
+        <h5>Real detector data</h5>
+      </div>
+      <div class="row">
+        <h4>'mc'</h4>
+        <h5>Monte Carlo simulated data</h5>
+      </div>
+      <div class="row">
+        <h4>'binary'</h4>
+        <h5>Binary is the file format, not the file type</h5>
+        <h5>(retired)</h5>
+      </div>
+      <div class="row">
+        <h4>'dc1simdaq'</h4>
+        <h5>The file_type should be 'detector' or 'mc'</h5>
+        <h5>(retired)</h5>
+      </div>
+      <div class="row">
+        <h4>'importedDetector'</h4>
+        <h5>Real detector data imported from Minerva</h5>
+        <h5>(retired)</h5>
+      </div>
+      <div class="row">
+        <h4>'photon_detector'</h4>
+        <h5>Real detector data?</h5>
+        <h5>(retired)</h5>
+      </div>
+      <div class="row">
+        <h4>'test'</h4>
+        <h5>Please specify a file type</h5>
+        <h5>(retired)</h5>
+      </div>
+      <div class="row">
+        <h4>'test-data'</h4>
+        <h5>The file_type should be 'detector' or 'mc'</h5>
+        <h5>(retired)</h5>
+      </div>
+      <div class="row">
+        <h4>'unknown'</h4>
+        <h5>Please specify a file type</h5>
+        <h5>(retired)</h5>
+      </div>
+    </details>
+    <div class="row">
+      <h3>core.first_event_number</h3>
+      <h4>First event number in the file</h4>
+      <h4>int >= 0</h4>
+    </div>
+    <div class="row">
+      <h3>core.format_variant</h3>
+      <h4>Variant of the data format</h4>
+      <h4>str</h4>
+    </div>
+    <details>
+      <summary><h4>2 options</h4></summary>
+      <div class="row">
+        <h4>'caf'</h4>
+        <h5>Hierarchical caf format</h5>
+      </div>
+      <div class="row">
+        <h4>'flat'</h4>
+        <h5>Flattened flatcaf format</h5>
+      </div>
+    </details>
+    <div class="row">
+      <h3>core.group</h3>
+      <h4>Name of the physics group that produced the file</h4>
+      <h4>str</h4>
+    </div>
+    <details>
+      <summary><h4>4 options</h4></summary>
+      <div class="row">
+        <h4>'dune'</h4>
+        <h5>Deep Underground Neutrino Experiment</h5>
+      </div>
+      <div class="row">
+        <h4>'dunepro'</h4>
+        <h5>DUNE Production</h5>
+      </div>
+      <div class="row">
+        <h4>'minerva'</h4>
+        <h5>Minerva Experiment</h5>
+      </div>
+      <div class="row">
+        <h4>'lbne'</h4>
+        <h5>Long Baseline Neutrino Experiment, obsolete (pre-2020)</h5>
+        <h5>(retired)</h5>
+      </div>
+    </details>
+    <div class="row">
+      <h3>core.high_voltage</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>core.last_event_number</h3>
+      <h4>Last event number in the file</h4>
+      <h4>int</h4>
+    </div>
+    <div class="row">
+      <h3>core.lum_block_ranges</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>core.parents</h3>
+      <h4>Replaced by top-level file data 'parents' field</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>core.process_id</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>core.progenitor_application_names</h3>
+      <h4>List of origin app names, replaced by origin.applications.names</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>core.progenitor_application_versions</h3>
+      <h4>List of origin app versions, replaced by origin.applications.versions</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>core.progenitor_config_files</h3>
+      <h4>List of origin app config files, replaced by origin.applications.config_files</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>core.run_type</h3>
+      <h4>Detector that produced the data</h4>
+      <h4>str</h4>
+    </div>
+    <details>
+      <summary><h4>49 options</h4></summary>
+      <div class="row">
+        <h4>'dc25-vd-protodune'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'ehn1-beam-np02'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'ehn1-beam-np04'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'fardet-hd'</h4>
+        <h5>Far Detector Horizontal Drift</h5>
+      </div>
+      <div class="row">
+        <h4>'fardet-vd'</h4>
+        <h5>Far Detector Vertical Drift</h5>
+      </div>
+      <div class="row">
+        <h4>'hd-coldbox'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'hd-protodune'</h4>
+        <h5>ProtoDUNE Horizontal Drift</h5>
+      </div>
+      <div class="row">
+        <h4>'iceberg'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'neardet-2x2-lar'</h4>
+        <h5>Near Detector 2x2 Liquid Argon w/ Charge & Light</h5>
+      </div>
+      <div class="row">
+        <h4>'neardet-2x2-lar-charge'</h4>
+        <h5>Near Detector 2x2 Liquid Argon w/ Charge Readout</h5>
+      </div>
+      <div class="row">
+        <h4>'neardet-2x2-lar-light'</h4>
+        <h5>Near Detector 2x2 Liquid Argon w/ Light Readout</h5>
+      </div>
+      <div class="row">
+        <h4>'neardet-2x2-minerva'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'neardet-fsd-lar'</h4>
+        <h5>NearDet Full-Scale Demonstrator LAr w/ Charge & Light</h5>
+      </div>
+      <div class="row">
+        <h4>'neardet-fsd-lar-charge'</h4>
+        <h5>NearDet Full-Scale Demonstrator LAr w/ Charge Readout</h5>
+      </div>
+      <div class="row">
+        <h4>'neardet-fsd-lar-light'</h4>
+        <h5>NearDet Full-Scale Demonstrator LAr w/ Light Readout</h5>
+      </div>
+      <div class="row">
+        <h4>'neardet-lar-tms-sand'</h4>
+        <h5>Near Detector Complex w/ all 3 Submodules</h5>
+      </div>
+      <div class="row">
+        <h4>'protodune-sp'</h4>
+        <h5>ProtoDUNE Single Phase</h5>
+      </div>
+      <div class="row">
+        <h4>'test'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'vd-coldbox'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'vd-coldbox-bottom'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'vd-coldbox-pixels'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'vd-protodune'</h4>
+        <h5>ProtoDUNE Vertical Drift</h5>
+      </div>
+      <div class="row">
+        <h4>'vd-protodune-top'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'dc4-hd-protodune'</h4>
+        <h5>Obsolete? (2022)</h5>
+        <h5>(deprecated)</h5>
+      </div>
+      <div class="row">
+        <h4>'dc4-vd-coldbox-bottom'</h4>
+        <h5>Obsolete? (2022)</h5>
+        <h5>(deprecated)</h5>
+      </div>
+      <div class="row">
+        <h4>'dc4-vd-coldbox-top'</h4>
+        <h5>Obsolete? (2022)</h5>
+        <h5>(deprecated)</h5>
+      </div>
+      <div class="row">
+        <h4>'fardet-sp'</h4>
+        <h5>Far Detector Single Phase, obsolete? (2022)</h5>
+        <h5>(deprecated)</h5>
+      </div>
+      <div class="row">
+        <h4>'justin-tutorial'</h4>
+        <h5>JustIn tutorial, obsolete? (2024)</h5>
+        <h5>(deprecated)</h5>
+      </div>
+      <div class="row">
+        <h4>'lbnf_beam'</h4>
+        <h5>Obsolete? (2022)</h5>
+        <h5>(deprecated)</h5>
+      </div>
+      <div class="row">
+        <h4>'neardet'</h4>
+        <h5>Near Detector, obsolete? (2022)</h5>
+        <h5>(deprecated)</h5>
+      </div>
+      <div class="row">
+        <h4>'neardet-2x2'</h4>
+        <h5>Near Detector 2x2, obsolete? (2023)</h5>
+        <h5>(deprecated)</h5>
+      </div>
+      <div class="row">
+        <h4>'neardet-lar'</h4>
+        <h5>Near Detector Liquid Argon, obsolete? (2022)</h5>
+        <h5>(deprecated)</h5>
+      </div>
+      <div class="row">
+        <h4>'np04_vst'</h4>
+        <h5>Obsolete? (2021)</h5>
+        <h5>(deprecated)</h5>
+      </div>
+      <div class="row">
+        <h4>'physics'</h4>
+        <h5>Please indicate the source detector</h5>
+        <h5>(deprecated)</h5>
+      </div>
+      <div class="row">
+        <h4>'protodune-dp'</h4>
+        <h5>ProtoDUNE Dual Phase, obsolete? (2023)</h5>
+        <h5>(deprecated)</h5>
+      </div>
+      <div class="row">
+        <h4>'vd-coldbox-top'</h4>
+        <h5>Obsolete? (2024)</h5>
+        <h5>(deprecated)</h5>
+      </div>
+      <div class="row">
+        <h4>'vd-protodune-pds'</h4>
+        <h5>Obsolete? (2022)</h5>
+        <h5>(deprecated)</h5>
+      </div>
+      <div class="row">
+        <h4>'311'</h4>
+        <h5>Obsolete (pre-2020)</h5>
+        <h5>(retired)</h5>
+      </div>
+      <div class="row">
+        <h4>'311_dp_light'</h4>
+        <h5>Obsolete (pre-2020)</h5>
+        <h5>(retired)</h5>
+      </div>
+      <div class="row">
+        <h4>'fardet'</h4>
+        <h5>Far Detector, obsolete (pre-2020)</h5>
+        <h5>(retired)</h5>
+      </div>
+      <div class="row">
+        <h4>'neardet-2x2-lar-caf'</h4>
+        <h5>Use data_tier='caf' & format_variant='caf'</h5>
+        <h5>(retired)</h5>
+      </div>
+      <div class="row">
+        <h4>'neardet-2x2-lar-caf-flat'</h4>
+        <h5>Use data_tier='caf' & format_variant='flat'</h5>
+        <h5>(retired)</h5>
+      </div>
+      <div class="row">
+        <h4>'neardet-2x2-lar-genie'</h4>
+        <h5>Use data_tier='simulated' & file_type='mc'</h5>
+        <h5>(retired)</h5>
+      </div>
+      <div class="row">
+        <h4>'neardet-2x2-lar-genie-ghep'</h4>
+        <h5>Use data_tier='simulated' & file_type='mc'</h5>
+        <h5>(retired)</h5>
+      </div>
+      <div class="row">
+        <h4>'neardet-2x2-lar-genie-gtrac'</h4>
+        <h5>Use data_tier='simulated' & file_type='mc'</h5>
+        <h5>(retired)</h5>
+      </div>
+      <div class="row">
+        <h4>'neardet-2x2-lar-genie-rootracker'</h4>
+        <h5>Use data_tier='simulated' & file_type='mc'</h5>
+        <h5>(retired)</h5>
+      </div>
+      <div class="row">
+        <h4>'neardet-2x2-lar-reco'</h4>
+        <h5>Use data_tier='full_reconstructed'</h5>
+        <h5>(retired)</h5>
+      </div>
+      <div class="row">
+        <h4>'neardet-lar-genie'</h4>
+        <h5>Use data_tier='simulated' & file_type='mc'</h5>
+        <h5>(retired)</h5>
+      </div>
+      <div class="row">
+        <h4>'neardet-lar-genie-rootracker'</h4>
+        <h5>Use data_tier='simulated' & file_type='mc'</h5>
+        <h5>(retired)</h5>
+      </div>
+    </details>
+    <div class="row">
+      <h3>core.runs</h3>
+      <h4>List of run numbers contained in the file</h4>
+      <h4>set[int]</h4>
+    </div>
+    <div class="row">
+      <h3>core.runs_subruns</h3>
+      <h4>List of subruns in run*100000+subrun format</h4>
+      <h4>set[int]</h4>
+    </div>
+    <div class="row">
+      <h3>core.start_time</h3>
+      <h4>Unix UTC time at which the process that created the file started</h4>
+      <h4>float</h4>
+    </div>
+    <div class="row">
+      <h3>core.start_time_utc_text</h3>
+      <h4>core.start_time in UTC text format (last used in 2023)</h4>
+      <h4>str</h4>
+    </div>
+    <div class="row">
+      <h3>core.subruns</h3>
+      <h4>List of subrun numbers included (not useful for multi-run files)</h4>
+      <h4>set[int]</h4>
+    </div>
+    <div class="row">
+      <h3>core.wobconf</h3>
+      <h4>Replaced by dune.wobconf</h4>
+    </div>
+    <div class="row">
+      <h3>core.xe_ppm</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+  </details>
+  <div class="row">
+    <h1>retention</h1>
+    <h2>(no description)</h2>
+    <h2></h2>
+  </div>
+  <details>
+    <summary><h2>2 keys</h2></summary>
+    <div class="row">
+      <h3>retention.class</h3>
+      <h4>Flag used to determine retention status</h4>
+      <h4>str</h4>
+    </div>
+    <details>
+      <summary><h4>9 options</h4></summary>
+      <div class="row">
+        <h4>'commissioning'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'other'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'physics'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'rawdata'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'test'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'unknown'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'user'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'simulation'</h4>
+        <h5>Obsolete? (2023)</h5>
+        <h5>(deprecated)</h5>
+      </div>
+      <div class="row">
+        <h4>'study'</h4>
+        <h5>Obsolete? (2023)</h5>
+        <h5>(deprecated)</h5>
+      </div>
+    </details>
+    <div class="row">
+      <h3>retention.status</h3>
+      <h4>Flag to tell if the file is being used and should be retained</h4>
+      <h4>str</h4>
+    </div>
+    <details>
+      <summary><h4>2 options</h4></summary>
+      <div class="row">
+        <h4>'active'</h4>
+        <h5>Permanent file</h5>
+      </div>
+      <div class="row">
+        <h4>'virtual'</h4>
+        <h5>Temporary file</h5>
+      </div>
+    </details>
+  </details>
+  <div class="row">
+    <h1>art</h1>
+    <h2>(no description)</h2>
+    <h2></h2>
+  </div>
+  <details>
+    <summary><h2>7 keys</h2></summary>
+    <div class="row">
+      <h3>art.file_format_era</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>art.file_format_version</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>art.first_event</h3>
+      <h4>Redundant with core.first_event_number?</h4>
+      <h4>int</h4>
+    </div>
+    <div class="row">
+      <h3>art.last_event</h3>
+      <h4>Redundant with core.last_event_number?</h4>
+      <h4>int</h4>
+    </div>
+    <div class="row">
+      <h3>art.process_name</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>art.run_type</h3>
+      <h4>Redundant with core.run_type?</h4>
+      <h4>str</h4>
+    </div>
+    <div class="row">
+      <h3>art.variation</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+  </details>
+  <div class="row">
+    <h1>beam</h1>
+    <h2>(no description)</h2>
+    <h2></h2>
+  </div>
+  <details>
+    <summary><h2>2 keys</h2></summary>
+    <div class="row">
+      <h3>beam.momentum</h3>
+      <h4>Beam momentum in GeV/c</h4>
+      <h4>float</h4>
+    </div>
+    <div class="row">
+      <h3>beam.polarity</h3>
+      <h4>Beam polarity</h4>
+      <h4>int</h4>
+    </div>
+    <details>
+      <summary><h4>2 options</h4></summary>
+      <div class="row">
+        <h4>-1</h4>
+        <h5>Antineutrino mode</h5>
+      </div>
+      <div class="row">
+        <h4>1</h4>
+        <h5>Neutrino mode</h5>
+      </div>
+    </details>
+  </details>
+  <div class="row">
+    <h1>dataset</h1>
+    <h2>(no description)</h2>
+    <h2></h2>
+  </div>
+  <details>
+    <summary><h2>1 key</h2></summary>
+    <div class="row">
+      <h3>dataset.tag</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+  </details>
+  <div class="row">
+    <h1>dune</h1>
+    <h2>DUNE-specific metadata keys</h2>
+    <h2></h2>
+  </div>
+  <details>
+    <summary><h2>1 subcategory</h2></summary>
+    <div class="row">
+      <h2>dune.mc</h2>
+      <h3>(no description)</h3>
+      <h3></h3>
+    </div>
+    <details>
+      <summary><h3>1 key</h3></summary>
+      <div class="row">
+        <h3>dune.mc.gen_fcl_filename</h3>
+        <h4>Replaced by dune_mc.gen_fcl_filename</h4>
+      </div>
+    </details>
+  </details>
+  <details>
+    <summary><h2>25 keys</h2></summary>
+    <div class="row">
+      <h3>dune.campaign</h3>
+      <h4>Name of a large-scale production activity</h4>
+      <h4>str</h4>
+    </div>
+    <div class="row">
+      <h3>dune.config_file</h3>
+      <h4>The top level configuration used to produce the file</h4>
+      <h4>str ~ '^.*\\..*$'</h4>
+    </div>
+    <div class="row">
+      <h3>dune.daq_test</h3>
+      <h4>(no description)</h4>
+      <h4>bool (True, False)</h4>
+    </div>
+    <div class="row">
+      <h3>dune.dataset_name</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune.datataking</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune.dc2_production_status</h3>
+      <h4>Last used before 2020</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune.dqc_quality</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune.fcl_name</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune.fcl_path</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune.fcl_version_tag</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune.generators</h3>
+      <h4>Replaced by dune_mc.generators</h4>
+    </div>
+    <div class="row">
+      <h3>dune.lrs_active_config</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune.lrs_active_thresholds</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune.merging_range</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune.merging_stage</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune.mx2x2_global_subrun_numbers</h3>
+      <h4>Redundant with core.runs_subruns?</h4>
+      <h4>set[int]</h4>
+    </div>
+    <div class="row">
+      <h3>dune.ndlar_charge_subrun_numbers</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune.ndlar_light_subrun_numbers</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune.output_status</h3>
+      <h4>Whether the output file was successfully added to the system</h4>
+      <h4>str</h4>
+    </div>
+    <details>
+      <summary><h4>5 options</h4></summary>
+      <div class="row">
+        <h4>'confirmed'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'good'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'merged'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'recorded'</h4>
+        <h5>(no description)</h5>
+      </div>
+      <div class="row">
+        <h4>'uploaded'</h4>
+        <h5>(no description)</h5>
+      </div>
+    </details>
+    <div class="row">
+      <h3>dune.poms_campaign_id</h3>
+      <h4>Last used before 2020</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune.production_status</h3>
+      <h4>Production status of the data (last used in 2020)</h4>
+      <h4>str</h4>
+    </div>
+    <div class="row">
+      <h3>dune.requestid</h3>
+      <h4>The formal request id for the campaign in the system</h4>
+      <h4>str</h4>
+    </div>
+    <div class="row">
+      <h3>dune.user</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune.wobconf</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune.workflow</h3>
+      <h4>Dictionary of workflow information produced by the JustIn system</h4>
+      <h4>dict</h4>
+    </div>
+  </details>
+  <div class="row">
+    <h1>dune_data</h1>
+    <h2>(no description)</h2>
+    <h2></h2>
+  </div>
+  <details>
+    <summary><h2>1 subcategory</h2></summary>
+    <div class="row">
+      <h2>dune_data.detector_config</h2>
+      <h3>(no description)</h3>
+      <h3></h3>
+    </div>
+    <details>
+      <summary><h3>1 key</h3></summary>
+      <div class="row">
+        <h3>dune_data.detector_config.object</h3>
+        <h4>List of detector config strings, replaced by dune_data.detector_config</h4>
+        <h4>list[str]</h4>
+      </div>
+    </details>
+  </details>
+  <details>
+    <summary><h2>14 keys</h2></summary>
+    <div class="row">
+      <h3>dune_data.accouple</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune_data.calibpulsedac</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune_data.calibpulsemode</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune_data.comment</h3>
+      <h4>Comment about the data (last used in 2020)</h4>
+      <h4>str</h4>
+    </div>
+    <div class="row">
+      <h3>dune_data.daqconfigname</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune_data.detector_config</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune_data.detector_type</h3>
+      <h4>Replaced by core.run_type</h4>
+    </div>
+    <div class="row">
+      <h3>dune_data.febaselinehigh</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune_data.fegain</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune_data.feleak10x</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune_data.feleakhigh</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune_data.feshapingtime</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune_data.inconsistent_hw_config</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune_data.is_fake_data</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+  </details>
+  <div class="row">
+    <h1>dune_mc</h1>
+    <h2>DUNE Monte Carlo simulation metadata keys</h2>
+    <h2></h2>
+  </div>
+  <details>
+    <summary><h2>29 keys</h2></summary>
+    <div class="row">
+      <h3>dune_mc.beam_dataset</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune_mc.beam_energy</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune_mc.beam_flux_id</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune_mc.beam_polarity</h3>
+      <h4>Beam polarity ('fhc' or 'rhc'), replaced by beam.polarity (1 or -1)</h4>
+      <h4>str</h4>
+    </div>
+    <div class="row">
+      <h3>dune_mc.detector_type</h3>
+      <h4>Redundant with core.run_type?</h4>
+      <h4>str</h4>
+    </div>
+    <div class="row">
+      <h3>dune_mc.detsyst_fcl_filename</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune_mc.electron_lifetime</h3>
+      <h4>Electron lifetime used in the simulation (e.g. '35ms')</h4>
+      <h4>str</h4>
+    </div>
+    <div class="row">
+      <h3>dune_mc.gen_fcl_file</h3>
+      <h4>Replaced by dune_mc.gen_fcl_filename</h4>
+    </div>
+    <div class="row">
+      <h3>dune_mc.gen_fcl_filename</h3>
+      <h4>Generator fcl file used to produce the simulation</h4>
+      <h4>str ~ '^.*\\.fcl$'</h4>
+    </div>
+    <div class="row">
+      <h3>dune_mc.generators</h3>
+      <h4>Generators used to produce the simulation</h4>
+      <h4>str</h4>
+    </div>
+    <div class="row">
+      <h3>dune_mc.generators_version</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune_mc.genie_tune</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune_mc.geometry_version</h3>
+      <h4>Geometry version used to produce the simulation</h4>
+      <h4>str</h4>
+    </div>
+    <div class="row">
+      <h3>dune_mc.h4_input_file</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune_mc.h4_input_iteration</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune_mc.liquid_flow</h3>
+      <h4>Whether liquid flow is simulated</h4>
+      <h4>bool ('yes', 'no')</h4>
+    </div>
+    <div class="row">
+      <h3>dune_mc.miscellaneous</h3>
+      <h4>Last used before 2020</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune_mc.mixerconfig</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune_mc.momentum</h3>
+      <h4>Replaced by beam.momentum</h4>
+    </div>
+    <div class="row">
+      <h3>dune_mc.momentum_polarity</h3>
+      <h4>Beam polarity ('positive' or 'negative'), replaced by beam.polarity (1 or -1)</h4>
+      <h4>str</h4>
+    </div>
+    <div class="row">
+      <h3>dune_mc.name</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune_mc.neutrino_flavors</h3>
+      <h4>Comma-separated list of PDG neutrino particle IDs (last used in 2020)</h4>
+      <h4>str</h4>
+    </div>
+    <div class="row">
+      <h3>dune_mc.nu</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune_mc.rawdigits</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune_mc.rock</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune_mc.space_charge</h3>
+      <h4>Whether space charge effects are simulated</h4>
+      <h4>bool ('yes', 'no')</h4>
+    </div>
+    <div class="row">
+      <h3>dune_mc.top_volume</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune_mc.topvolume</h3>
+      <h4>Replaced by dune_mc.top_volume</h4>
+    </div>
+    <div class="row">
+      <h3>dune_mc.with_cosmics</h3>
+      <h4>Whether cosmic rays are included in the simulation</h4>
+      <h4>bool (1, 0)</h4>
+    </div>
+  </details>
+  <div class="row">
+    <h1>file</h1>
+    <h2>(no description)</h2>
+    <h2></h2>
+  </div>
+  <details>
+    <summary><h2>5 subcategories</h2></summary>
+    <div class="row">
+      <h2>file.fireworks4dune</h2>
+      <h3>(no description)</h3>
+      <h3></h3>
+    </div>
+    <details>
+      <summary><h3>1 key</h3></summary>
+      <div class="row">
+        <h3>file.fireworks4dune.version</h3>
+        <h4>(no description)</h4>
+        <h4>any</h4>
+      </div>
+    </details>
+    <div class="row">
+      <h2>file.nd_production</h2>
+      <h3>(no description)</h3>
+      <h3></h3>
+    </div>
+    <details>
+      <summary><h3>1 key</h3></summary>
+      <div class="row">
+        <h3>file.nd_production.version</h3>
+        <h4>(no description)</h4>
+        <h4>any</h4>
+      </div>
+    </details>
+    <div class="row">
+      <h2>file.processing</h2>
+      <h3>(no description)</h3>
+      <h3></h3>
+    </div>
+    <details>
+      <summary><h3>1 key</h3></summary>
+      <div class="row">
+        <h3>file.processing.status</h3>
+        <h4>(no description)</h4>
+        <h4>any</h4>
+      </div>
+    </details>
+    <div class="row">
+      <h2>file.sim_2x2</h2>
+      <h3>(no description)</h3>
+      <h3></h3>
+    </div>
+    <details>
+      <summary><h3>1 key</h3></summary>
+      <div class="row">
+        <h3>file.sim_2x2.version</h3>
+        <h4>(no description)</h4>
+        <h4>any</h4>
+      </div>
+    </details>
+    <div class="row">
+      <h2>file.2x2_sim</h2>
+      <h3>(no description)</h3>
+      <h3>retired</h3>
+    </div>
+    <details>
+      <summary><h3>1 key</h3></summary>
+      <div class="row">
+        <h3>file.2x2_sim.version</h3>
+        <h4>Replaced by file.sim_2x2.version</h4>
+      </div>
+    </details>
+  </details>
+  <details>
+    <summary><h2>8 keys</h2></summary>
+    <div class="row">
+      <h3>file.category</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>file.created_timestamp</h3>
+      <h4>Replaced by top-level file data 'created_timestamp' field</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>file.creator</h3>
+      <h4>Replaced by top-level file data 'creator' field</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>file.gdml</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>file.gen_location</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>file.nu</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>file.pot</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>file.rock</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+  </details>
+  <div class="row">
+    <h1>info</h1>
+    <h2>(no description)</h2>
+    <h2></h2>
+  </div>
+  <details>
+    <summary><h2>4 keys</h2></summary>
+    <div class="row">
+      <h3>info.cpusec</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>info.memory</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>info.physicsgroup</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>info.wallsec</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+  </details>
+  <div class="row">
+    <h1>lbnf_mc</h1>
+    <h2>(no description)</h2>
+    <h2></h2>
+  </div>
+  <details>
+    <summary><h2>1 key</h2></summary>
+    <div class="row">
+      <h3>lbnf_mc.horncurrent</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+  </details>
+  <div class="row">
+    <h1>mc</h1>
+    <h2>(no description)</h2>
+    <h2></h2>
+  </div>
+  <details>
+    <summary><h2>3 keys</h2></summary>
+    <div class="row">
+      <h3>mc.liquid_flow</h3>
+      <h4>Replaced by dune_mc.liquid_flow</h4>
+    </div>
+    <div class="row">
+      <h3>mc.space_charge</h3>
+      <h4>Replaced by dune_mc.space_charge</h4>
+    </div>
+    <div class="row">
+      <h3>mc.with_cosmics</h3>
+      <h4>Replaced by dune_mc.with_cosmics</h4>
+    </div>
+  </details>
+  <div class="row">
+    <h1>merge</h1>
+    <h2>Keys used for merge jobs</h2>
+    <h2></h2>
+  </div>
+  <details>
+    <summary><h2>17 keys</h2></summary>
+    <div class="row">
+      <h3>merge.cfg</h3>
+      <h4>Configuration file for merging runner script</h4>
+      <h4>str</h4>
+    </div>
+    <div class="row">
+      <h3>merge.chunk</h3>
+      <h4>Chunk number for this file (if splitting a large merge)</h4>
+      <h4>int</h4>
+    </div>
+    <div class="row">
+      <h3>merge.cmd</h3>
+      <h4>Command used to merge files</h4>
+      <h4>str</h4>
+    </div>
+    <div class="row">
+      <h3>merge.comment</h3>
+      <h4>Comment describing the merge job</h4>
+      <h4>str</h4>
+    </div>
+    <div class="row">
+      <h3>merge.dataset</h3>
+      <h4>Name of the dataset being merged</h4>
+      <h4>str</h4>
+    </div>
+    <div class="row">
+      <h3>merge.final</h3>
+      <h4>Whether this is the final output of a merge (vs an intermediate file)</h4>
+      <h4>bool (True, False)</h4>
+    </div>
+    <div class="row">
+      <h3>merge.group</h3>
+      <h4>Group number for this file, replaced by skip & limit</h4>
+      <h4>int</h4>
+    </div>
+    <div class="row">
+      <h3>merge.hash</h3>
+      <h4>Hash of input files used to identify merge jobs, superseded by merge.tag</h4>
+      <h4>str</h4>
+    </div>
+    <div class="row">
+      <h3>merge.limit</h3>
+      <h4>Maximum number of input files to merge</h4>
+      <h4>int</h4>
+    </div>
+    <div class="row">
+      <h3>merge.method</h3>
+      <h4>Name of the merging method used</h4>
+      <h4>str</h4>
+    </div>
+    <div class="row">
+      <h3>merge.pass</h3>
+      <h4>Pass number for multi-stage merges</h4>
+      <h4>int</h4>
+    </div>
+    <div class="row">
+      <h3>merge.query</h3>
+      <h4>MetaCat query used to select files for merging</h4>
+      <h4>str</h4>
+    </div>
+    <div class="row">
+      <h3>merge.script</h3>
+      <h4>Runner script used to perform the merge</h4>
+      <h4>str</h4>
+    </div>
+    <div class="row">
+      <h3>merge.skip</h3>
+      <h4>Number of files skipped during merging</h4>
+      <h4>int</h4>
+    </div>
+    <div class="row">
+      <h3>merge.tag</h3>
+      <h4>Tag to identify the merge job</h4>
+      <h4>str</h4>
+    </div>
+    <div class="row">
+      <h3>merge.timestamp</h3>
+      <h4>Timestamp when the merge was performed</h4>
+      <h4>str</h4>
+    </div>
+    <div class="row">
+      <h3>merge.version</h3>
+      <h4>Version of the merging software used</h4>
+      <h4>str</h4>
+    </div>
+  </details>
+  <div class="row">
+    <h1>misc</h1>
+    <h2>(no description)</h2>
+    <h2></h2>
+  </div>
+  <details>
+    <summary><h2>8 keys</h2></summary>
+    <div class="row">
+      <h3>misc.content_status</h3>
+      <h4>Replaced by core.file_content_status</h4>
+    </div>
+    <div class="row">
+      <h3>misc.create_date</h3>
+      <h4>Replaced by top-level file data 'created_timestamp' field</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>misc.file_id</h3>
+      <h4>Replaced by top-level file data 'fid' field</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>misc.file_partition</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>misc.parents</h3>
+      <h4>Replaced by top-level file data 'parents' field</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>misc.process_id</h3>
+      <h4>Replaced by core.process_id</h4>
+    </div>
+    <div class="row">
+      <h3>misc.update_date</h3>
+      <h4>Replaced by top-level file data 'updated_timestamp' field</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>misc.update_user</h3>
+      <h4>Replaced by top-level file data 'updated_by' field</h4>
+      <h4>any</h4>
+    </div>
+  </details>
+  <div class="row">
+    <h1>online</h1>
+    <h2>(no description)</h2>
+    <h2></h2>
+  </div>
+  <details>
+    <summary><h2>9 keys</h2></summary>
+    <div class="row">
+      <h3>online.category</h3>
+      <h4>Last used before 2020</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>online.daq_config</h3>
+      <h4>Last used before 2020</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>online.daq_host</h3>
+      <h4>Last used before 2020</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>online.run</h3>
+      <h4>Last used before 2020</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>online.runnumber</h3>
+      <h4>Last used before 2020</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>online.subrun</h3>
+      <h4>Last used before 2020</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>online.timestamp</h3>
+      <h4>Last used before 2020</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>online.triggerconfig</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>online.triggertype</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+  </details>
+  <div class="row">
+    <h1>origin</h1>
+    <h2>(no description)</h2>
+    <h2></h2>
+  </div>
+  <details>
+    <summary><h2>1 subcategory</h2></summary>
+    <div class="row">
+      <h2>origin.applications</h2>
+      <h3>(no description)</h3>
+      <h3></h3>
+    </div>
+    <details>
+      <summary><h3>3 keys</h3></summary>
+      <div class="row">
+        <h3>origin.applications.config_files</h3>
+        <h4>Mapping from application names to associated configuration file</h4>
+        <h4>dict[str, str]</h4>
+      </div>
+      <div class="row">
+        <h3>origin.applications.names</h3>
+        <h4>Ordered list of application names that have processed the file</h4>
+        <h4>list[str]</h4>
+      </div>
+      <div class="row">
+        <h3>origin.applications.versions</h3>
+        <h4>Mapping from application names to associated DUNESW version</h4>
+        <h4>dict[str, str]</h4>
+      </div>
+    </details>
+  </details>
+  <details>
+    <summary><h2>1 key</h2></summary>
+    <div class="row">
+      <h3>origin.worker_id</h3>
+      <h4>Replaced by core.process_id</h4>
+    </div>
+  </details>
+  <div class="row">
+    <h1>x</h1>
+    <h2>(no description)</h2>
+    <h2></h2>
+  </div>
+  <details>
+    <summary><h2>7 keys</h2></summary>
+    <div class="row">
+      <h3>x.application</h3>
+      <h4>Application that produced the file, replaced by core.application.*</h4>
+      <h4>dict</h4>
+    </div>
+    <div class="row">
+      <h3>x.checksum</h3>
+      <h4>Replaced by top-level file data 'checksums' field</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>x.content_status</h3>
+      <h4>Replaced by core.file_content_status</h4>
+    </div>
+    <div class="row">
+      <h3>x.end_time</h3>
+      <h4>Replaced by core.end_time</h4>
+    </div>
+    <div class="row">
+      <h3>x.group</h3>
+      <h4>Replaced by core.group</h4>
+    </div>
+    <div class="row">
+      <h3>x.start_time</h3>
+      <h4>Replaced by core.start_time</h4>
+    </div>
+    <div class="row">
+      <h3>x.user</h3>
+      <h4>Replaced by dune.user</h4>
+    </div>
+  </details>
+  <div class="row">
+    <h1>artdaq</h1>
+    <h2>Art DAQ version information (last used in 2021)</h2>
+    <h2>retired</h2>
+  </div>
+  <details>
+    <summary><h2>2 keys</h2></summary>
+    <div class="row">
+      <h3>artdaq.timestamp</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>artdaq.version</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+  </details>
+  <div class="row">
+    <h1>artdaq-core</h1>
+    <h2>Art DAQ core version information (last used in 2021, illegal name)</h2>
+    <h2>retired</h2>
+  </div>
+  <details>
+    <summary><h2>2 keys</h2></summary>
+    <div class="row">
+      <h3>artdaq-core.timestamp</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>artdaq-core.version</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+  </details>
+  <div class="row">
+    <h1>custom</h1>
+    <h2>Test of some sort, doesn't seem to actually exist?</h2>
+    <h2>retired</h2>
+  </div>
+  <details>
+    <summary><h2>1 key</h2></summary>
+    <div class="row">
+      <h3>custom.field</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+  </details>
+  <div class="row">
+    <h1>daq</h1>
+    <h2>DAQ status information (last used before 2020)</h2>
+    <h2>retired</h2>
+  </div>
+  <details>
+    <summary><h2>2 keys</h2></summary>
+    <div class="row">
+      <h3>daq.felix_status</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>daq.readout</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+  </details>
+  <div class="row">
+    <h1>data_quality</h1>
+    <h2>Data quality information (last used in 2022)</h2>
+    <h2>retired</h2>
+  </div>
+  <details>
+    <summary><h2>3 keys</h2></summary>
+    <div class="row">
+      <h3>data_quality.do_not_process</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>data_quality.is_junk</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>data_quality.online_good_run_list</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+  </details>
+  <div class="row">
+    <h1>detector</h1>
+    <h2>Detector status information (last used in 2022)</h2>
+    <h2>retired</h2>
+  </div>
+  <details>
+    <summary><h2>5 keys</h2></summary>
+    <div class="row">
+      <h3>detector.crt_status</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>detector.hv_status</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>detector.hv_value</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>detector.pd_status</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>detector.tpc_status</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+  </details>
+  <div class="row">
+    <h1>dune-artdaq</h1>
+    <h2>DUNE Art DAQ version information (last used in 2021, illegal name)</h2>
+    <h2>retired</h2>
+  </div>
+  <details>
+    <summary><h2>2 keys</h2></summary>
+    <div class="row">
+      <h3>dune-artdaq.timestamp</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune-artdaq.version</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+  </details>
+  <div class="row">
+    <h1>dune-raw-data</h1>
+    <h2>DUNE raw data version information (last used in 2021, illegal name)</h2>
+    <h2>retired</h2>
+  </div>
+  <details>
+    <summary><h2>2 keys</h2></summary>
+    <div class="row">
+      <h3>dune-raw-data.timestamp</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>dune-raw-data.version</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+  </details>
+  <div class="row">
+    <h1>lbne_data</h1>
+    <h2>LBNE data keys, replaced by dune_data</h2>
+    <h2>retired</h2>
+  </div>
+  <details>
+    <summary><h2>1 subcategory</h2></summary>
+    <div class="row">
+      <h2>lbne_data.detector_type</h2>
+      <h3>(no description)</h3>
+      <h3>retired</h3>
+    </div>
+    <details>
+      <summary><h3>1 key</h3></summary>
+      <div class="row">
+        <h3>lbne_data.detector_type.object</h3>
+        <h4>(no description)</h4>
+        <h4>any</h4>
+      </div>
+    </details>
+  </details>
+  <details>
+    <summary><h2>3 keys</h2></summary>
+    <div class="row">
+      <h3>lbne_data.detector_type</h3>
+      <h4>Replaced by dune_data.detector_type</h4>
+    </div>
+    <div class="row">
+      <h3>lbne_data.name</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>lbne_data.run_mode</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+  </details>
+  <div class="row">
+    <h1>lbne_mc</h1>
+    <h2>LBNE Monte Carlo keys, replaced by dune_mc</h2>
+    <h2>retired</h2>
+  </div>
+  <details>
+    <summary><h2>8 keys</h2></summary>
+    <div class="row">
+      <h3>lbne_mc.beam_flux_id</h3>
+      <h4>Replaced by dune_mc.beam_flux_id</h4>
+    </div>
+    <div class="row">
+      <h3>lbne_mc.detector_type</h3>
+      <h4>Replaced by dune_mc.detector_type</h4>
+    </div>
+    <div class="row">
+      <h3>lbne_mc.generators</h3>
+      <h4>Replaced by dune_mc.generators</h4>
+    </div>
+    <div class="row">
+      <h3>lbne_mc.geometry_version</h3>
+      <h4>Replaced by dune_mc.geometry_version</h4>
+    </div>
+    <div class="row">
+      <h3>lbne_mc.miscellaneous</h3>
+      <h4>Replaced by dune_mc.miscellaneous</h4>
+    </div>
+    <div class="row">
+      <h3>lbne_mc.name</h3>
+      <h4>Replaced by dune_mc.name</h4>
+    </div>
+    <div class="row">
+      <h3>lbne_mc.neutrino_flavors</h3>
+      <h4>Replaced by dune_mc.neutrino_flavors</h4>
+    </div>
+    <div class="row">
+      <h3>lbne_mc.production_campaign</h3>
+      <h4>(no description)</h4>
+      <h4>any</h4>
+    </div>
+  </details>
+  <div class="row">
+    <h1>progenitor</h1>
+    <h2>Obsolete prototype of origin.applications</h2>
+    <h2>retired</h2>
+  </div>
+  <details>
+    <summary><h2>5 subcategories</h2></summary>
+    <div class="row">
+      <h2>progenitor.applications</h2>
+      <h3>Obsolete prototype of origin.applications</h3>
+      <h3>retired</h3>
+    </div>
+    <details>
+      <summary><h3>3 keys</h3></summary>
+      <div class="row">
+        <h3>progenitor.applications.config_files</h3>
+        <h4>Dict of origin app config files</h4>
+        <h4>any</h4>
+      </div>
+      <div class="row">
+        <h3>progenitor.applications.names</h3>
+        <h4>List of origin app names</h4>
+        <h4>any</h4>
+      </div>
+      <div class="row">
+        <h3>progenitor.applications.versions</h3>
+        <h4>Dict of origin app versions</h4>
+        <h4>any</h4>
+      </div>
+    </details>
+    <div class="row">
+      <h2>progenitor.detsim</h2>
+      <h3>Obsolete prototype of origin.applications.*[detsim]</h3>
+      <h3>retired</h3>
+    </div>
+    <details>
+      <summary><h3>2 keys</h3></summary>
+      <div class="row">
+        <h3>progenitor.detsim.config_file</h3>
+        <h4>Origin 'detsim' app config file</h4>
+        <h4>any</h4>
+      </div>
+      <div class="row">
+        <h3>progenitor.detsim.version</h3>
+        <h4>Origin 'detsim' app version</h4>
+        <h4>any</h4>
+      </div>
+    </details>
+    <div class="row">
+      <h2>progenitor.g4_stage1</h2>
+      <h3>Obsolete prototype of origin.applications.*[g4_stage1]</h3>
+      <h3>retired</h3>
+    </div>
+    <details>
+      <summary><h3>2 keys</h3></summary>
+      <div class="row">
+        <h3>progenitor.g4_stage1.config_file</h3>
+        <h4>Origin 'g4_stage1' app config file</h4>
+        <h4>any</h4>
+      </div>
+      <div class="row">
+        <h3>progenitor.g4_stage1.version</h3>
+        <h4>Origin 'g4_stage1' app version</h4>
+        <h4>any</h4>
+      </div>
+    </details>
+    <div class="row">
+      <h2>progenitor.g4_stage2</h2>
+      <h3>Obsolete prototype of origin.applications.*[g4_stage2]</h3>
+      <h3>retired</h3>
+    </div>
+    <details>
+      <summary><h3>2 keys</h3></summary>
+      <div class="row">
+        <h3>progenitor.g4_stage2.config_file</h3>
+        <h4>Origin 'g4_stage2' app config file</h4>
+        <h4>any</h4>
+      </div>
+      <div class="row">
+        <h3>progenitor.g4_stage2.version</h3>
+        <h4>Origin 'g4_stage2' app version</h4>
+        <h4>any</h4>
+      </div>
+    </details>
+    <div class="row">
+      <h2>progenitor.gen</h2>
+      <h3>Obsolete prototype of origin.applications.*[gen]</h3>
+      <h3>retired</h3>
+    </div>
+    <details>
+      <summary><h3>2 keys</h3></summary>
+      <div class="row">
+        <h3>progenitor.gen.config_file</h3>
+        <h4>Origin 'gen' app config file</h4>
+        <h4>any</h4>
+      </div>
+      <div class="row">
+        <h3>progenitor.gen.version</h3>
+        <h4>Origin 'gen' app version</h4>
+        <h4>any</h4>
+      </div>
+    </details>
+  </details>
+  <details>
+    <summary><h2>4 keys</h2></summary>
+    <div class="row">
+      <h3>progenitor.application_names</h3>
+      <h4>List of origin app names</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>progenitor.application_versions</h3>
+      <h4>List of origin app versions</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>progenitor.applications</h3>
+      <h4>List of origin app {name, version, config} dicts</h4>
+      <h4>any</h4>
+    </div>
+    <div class="row">
+      <h3>progenitor.config_files</h3>
+      <h4>List of origin app config files</h4>
+      <h4>any</h4>
+    </div>
+  </details>
+</body>
+
+</html>
