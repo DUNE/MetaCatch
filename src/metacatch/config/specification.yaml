@@ -23,7 +23,7 @@
 # - conditions: Enable conditionally required keys, see the conditions section below.
 
 SYNCHRONIZATION:
-    version:    0.26.12.03
+    version:    0.26.12.04
     optional:   false
     retired:    false
     restricted: false
@@ -566,6 +566,8 @@ core.subruns:
     checks:
         "len(core.runs) != 1":
             "WARNING    Subruns are only useful for single-run files, use runs_subruns"
+        "max(core.subruns) >= 100000":
+            "CRITICAL   Subrun numbers must be less than 100000"
 
 core.events:
     description: "List of event numbers included (not useful for multi-run files)"
@@ -826,15 +828,11 @@ core.high_voltage:
 core.xe_ppm:
 art.file_format_era:
 art.file_format_version:
-art.first_event:                    core.first_event_number
-art.last_event:                     core.last_event_number
 art.process_name:
-art.run_type:
 dune.dataset_name:
 dune.dqc_quality:
 dune.lrs_active_config:
 dune.lrs_active_thresholds:
-dune_mc.detector_type:
 dune_mc.genie_tune:
 dune_mc.name:
 dune_mc.nu:
@@ -847,12 +845,10 @@ dune.wobconf:
 #------------------- Last Seen in 2025 - Probably Current? --------------------#
 
 core.lum_block_ranges:
-core.wobconf:
 dune.fcl_name:
 dune.fcl_version_tag:
 dune.merging_range:
 dune.merging_stage:
-dune.mx2x2_global_subrun_numbers:
 dune.ndlar_charge_subrun_numbers:
 dune.ndlar_light_subrun_numbers:
 dune_data.accouple:
@@ -867,11 +863,7 @@ dune_data.feshapingtime:
 dune_data.inconsistent_hw_config:
 dune_data.is_fake_data:
 dune_mc.beam_dataset:
-dune_mc.momentum:
-dune_mc.momentum_polarity:
 file.category:
-file.creator:
-file.created_timestamp:
 file.gdml:
 file.nu:
 file.pot:
@@ -881,10 +873,13 @@ file.nd_production.version:
 file.gen_location:
 file.processing.status:
 
+# This key was originally 'file.2x2_sim.version', which is a syntax error in MetaCat
+# I cannot query it but it seems related to the other file.* keys
+file.sim_2x2.version:
+
 #--------------------- Last Seen in 2024 - Status Unclear ---------------------#
 
 core.campaign:
-core.parents:
 dune.fcl_path:
 dune_mc.h4_input_file:
 dune_mc.h4_input_iteration:
@@ -896,115 +891,232 @@ info.physicsgroup:
 online.triggertype:
 online.triggerconfig:
 misc.file_partition:
-x.end_time:
-x.start_time:
-x.content_status:                   core.file_content_status
 
 #--------------------- Last Seen in 2023 - Maybe Obsolete? --------------------#
 
 core.process_id:
-core.end_time_utc_text:
-core.start_time_utc_text:
 dataset.tag:
 dune.datataking:
-dune.generators:
-dune_data.detector_config.object:
 dune_mc.mixerconfig:
 dune_mc.beam_flux_id:
-dune_mc.beam_polarity:
 dune_mc.generators_version:
 lbnf_mc.horncurrent:
-origin.worker_id:                   core.process_id
-x.user:
-x.group:
-x.application:
-x.checksum:
 
-#------------------- Last Seen in 2022 - Possibly Obsolete? -------------------#
+#-------------------- Last Seen in 2022 - Likely Obsolete? --------------------#
 
 art.variation:
-detector.hv_value:
-data_quality.online_good_run_list:
 dune_data.calibpulsedac:
 
-#-------------------- Last Seen in 2021 - Likely Obsolete? --------------------#
+################################################################################
+#                          Valid But Deprecated Keys                           #
+################################################################################
 
-artdaq.version:
-artdaq.timestamp:
+#--------------------------- Current But Redundant? ---------------------------#
 
-# These 6 originally had dashes instead of underscores, which is a syntax error in MetaCat
-# I cannot explicitly query them, but they seem to apear alongside artdaq.version
-artdaq_core.version:
-artdaq_core.timestamp:
-dune_artdaq.version:
-dune_artdaq.timestamp:
-dune_raw_data.version:
-dune_raw_data.timestamp:
+art.first_event:
+    description: "Redundant with core.first_event_number?"
+    type: int
+    merge: min
+    status: deprecated
+    checks:
+        "self != core.first_event_number":
+            "CRITICAL   The first event number should match core.first_event_number"
+art.last_event:
+    description: "Redundant with core.last_event_number?"
+    type: int
+    merge: max
+    status: deprecated
+    checks:
+        "self != core.last_event_number":
+            "CRITICAL   The last event number should match core.last_event_number"
 
-#------------------- Last Seen in 2020 - Probably Obsolete? -------------------#
+art.run_type:
+    description: "Redundant with core.run_type?"
+    type: str
+    status: deprecated
+    checks:
+        "self != core.run_type":
+            "CRITICAL   The run type should match core.run_type"
 
-dune.production_status:
-dune_data.comment:
-dune_mc.neutrino_flavors:
+dune_mc.detector_type:
+    description: "Redundant with core.run_type?"
+    type: str
+    status: deprecated
+    checks:
+        "self != core.run_type":
+            "CRITICAL   The detector type should match core.run_type"
 
-#---------------- Last Seen Before 2020 - Definitely Obsolete -----------------#
-
-custom.field:
-daq.felix_status:
-daq.readout:
-data_quality.do_not_process:
-data_quality.is_junk:
-detector.crt_status:
-detector.hv_status:
-detector.pd_status:
-detector.tpc_status:
-dune_data.detector_type:
-dune.dc2_production_status:
-dune_mc.miscellaneous:
-dune.poms_campaign_id:
-lbne_data.detector_type.object:
-lbne_data.name:
-lbne_data.run_mode:
-lbne_mc.production_campaign:
-online.category:
-online.daq_config:
-online.daq_host:
-online.run:
-online.runnumber:
-online.subrun:
-online.timestamp:
-misc.process_id:                    core.process_id
-misc.content_status:                core.file_content_status
-
-# This key was originally 'file.2x2_sim.version', which is a syntax error in MetaCat
-# I cannot query it and haven't seen it used, so I don't know how old it is but it seems uncommon
-file.sim_2x2.version:
+dune.mx2x2_global_subrun_numbers:
+    description: "Redundant with core.runs_subruns?"
+    type: set[int]
+    merge: union
+    status: deprecated
+    checks:
+        "self != core.runs_subruns":
+            "CRITICAL   The subrun numbers should match core.runs_subruns"
 
 ################################################################################
 #                           Retired or Invalid Keys                            #
 ################################################################################
 
-#-------------- Old Metadata Keys That are Now File Data Fields ---------------#
+core.end_time_utc_text:
+    description: "core.end_time in UTC text format (last used in 2023)"
+    type: str
+    status: retired
+core.start_time_utc_text:
+    description: "core.start_time in UTC text format (last used in 2023)"
+    type: str
+    status: retired
+
+dune_mc.momentum:                   beam.momentum
+dune_mc.momentum_polarity:
+    description: "Beam polarity ('positive' or 'negative'), replaced by beam.polarity (1 or -1)"
+    type: str
+    status: retired
+dune_mc.beam_polarity:
+    description: "Beam polarity ('fhc' or 'rhc'), replaced by beam.polarity (1 or -1)"
+    type: str
+    status: retired
+
+origin.worker_id:                   core.process_id
+
+#----------------------------- Last Seen in 2022 ------------------------------#
+
+dune_data.detector_config.object:
+    description: "List of detector config strings, replaced by dune_data.detector_config"
+    type: list[str]
+    status: retired
+
+CATEGORY data_quality:
+    description: "Data quality information (last used in 2022)"
+    type: retired
+data_quality.online_good_run_list: # 2022
+data_quality.do_not_process: # <2020
+data_quality.is_junk: # <2020
+
+CATEGORY detector:
+    description: "Detector status information (last used in 2022)"
+    type: retired
+detector.hv_value: # 2022
+detector.crt_status: # <2020
+detector.hv_status: # <2020
+detector.pd_status: # <2020
+detector.tpc_status: # <2020
+
+#----------------------------- Last Seen in 2020 ------------------------------#
+
+dune.production_status:
+    description: "Production status of the data (last used in 2020)"
+    type: str
+    status: retired
+dune_data.comment:
+    description: "Comment about the data (last used in 2020)"
+    type: str
+    status: retired
+dune_mc.neutrino_flavors:
+    description: "Comma-separated list of PDG neutrino particle IDs (last used in 2020)"
+    type: str
+    status: retired
+
+#--------------------------- Last Seen before 2020 ----------------------------#
+
+CATEGORY custom:
+    description: "Test of some sort, doesn't seem to actually exist?"
+    type: retired
+custom.field:
+
+CATEGORY daq:
+    description: "DAQ status information (last used before 2020)"
+    type: retired
+daq.felix_status:
+daq.readout:
+
+dune_data.detector_type:            core.run_type
+dune.dc2_production_status:
+    description: "Last used before 2020"
+    status: retired
+dune_mc.miscellaneous:
+    description: "Last used before 2020"
+    status: retired
+dune.poms_campaign_id:
+    description: "Last used before 2020"
+    status: retired
+
+online.category:
+    description: "Last used before 2020"
+    status: retired
+online.daq_config:
+    description: "Last used before 2020"
+    status: retired
+online.daq_host:
+    description: "Last used before 2020"
+    status: retired
+online.run:
+    description: "Last used before 2020"
+    status: retired
+online.runnumber:
+    description: "Last used before 2020"
+    status: retired
+online.subrun:
+    description: "Last used before 2020"
+    status: retired
+online.timestamp:
+    description: "Last used before 2020"
+    status: retired
+
+#-------------- Old Metadata Keys That Are Now File Data Fields ---------------#
 
 misc.file_id:
-    description: "Unique file identifier, replaced by fid"
+    description: "Replaced by top-level file data 'fid' field"
+    status: retired
+
+file.created_timestamp:
+    description: "Replaced by top-level file data 'created_timestamp' field"
+    status: retired
+
+file.creator:
+    description: "Replaced by top-level file data 'creator' field"
     status: retired
 
 misc.create_date:
-    description: "Creation date of the file, replaced by created_timestamp?"
+    description: "Replaced by top-level file data 'created_timestamp' field"
     status: retired
 
 misc.update_date:
-    description: "Last update date of the file, replaced by updated_timestamp?"
+    description: "Replaced by top-level file data 'updated_timestamp' field"
     status: retired
 
 misc.update_user:
-    description: "User who last updated the file, replaced by updated_by?"
+    description: "Replaced by top-level file data 'updated_by' field"
     status: retired
 
 misc.parents:
-    description: "List of parent files, replaced by parents"
+    description: "Replaced by top-level file data 'parents' field"
     status: retired
+
+core.parents:
+    description: "Replaced by top-level file data 'parents' field"
+    status: retired
+
+x.checksum:
+    description: "Replaced by top-level file data 'checksums' field"
+    status: retired
+
+#--------------------- Other Obsolete misc.* and x.* Keys ---------------------#
+
+x.application:
+    description: "Application that produced the file, replaced by core.application.*"
+    type: dict
+    status: retired
+
+x.content_status:                   core.file_content_status
+x.start_time:                       core.start_time
+x.end_time:                         core.end_time
+x.user:                             dune.user
+x.group:                            core.group
+
+misc.process_id:                    core.process_id
+misc.content_status:                core.file_content_status
 
 #--------------------- Prototypes of origin.applications ----------------------#
 
@@ -1072,33 +1184,66 @@ progenitor.detsim.version:
 progenitor.detsim.config_file:
     description: "Origin 'detsim' app config file"
 
-#------------------- LBNE Keys With Direct DUNE Equivalents -------------------#
+#--------------------------------- LBNE Keys ----------------------------------#
 
-lbne_data.detector_type:    dune_data.detector_type
-lbne_mc.beam_flux_id:       dune_mc.beam_flux_id
-lbne_mc.detector_type:      dune_mc.detector_type
-lbne_mc.generators:         dune_mc.generators
-lbne_mc.geometry_version:   dune_mc.geometry_version
-lbne_mc.miscellaneous:      dune_mc.miscellaneous
-lbne_mc.name:               dune_mc.name
-lbne_mc.neutrino_flavors:   dune_mc.neutrino_flavors
+CATEGORY lbne_data:
+    description: "LBNE data keys, replaced by dune_data"
+    type: retired
+lbne_data.detector_type:            dune_data.detector_type
+lbne_data.detector_type.object:
+lbne_data.name:
+lbne_data.run_mode:
+
+CATEGORY lbne_mc:
+    description: "LBNE Monte Carlo keys, replaced by dune_mc"
+    type: retired
+lbne_mc.beam_flux_id:               dune_mc.beam_flux_id
+lbne_mc.detector_type:              dune_mc.detector_type
+lbne_mc.generators:                 dune_mc.generators
+lbne_mc.geometry_version:           dune_mc.geometry_version
+lbne_mc.miscellaneous:              dune_mc.miscellaneous
+lbne_mc.name:                       dune_mc.name
+lbne_mc.neutrino_flavors:           dune_mc.neutrino_flavors
+lbne_mc.production_campaign:
 
 #-------------------------------- Random Typos --------------------------------#
 
-core.application_version:   core.application.version
-dune_mc.gen_fcl_file:       dune_mc.gen_fcl_filename
-dune.mc.gen_fcl_filename:   dune_mc.gen_fcl_filename
-dune_mc.topvolume:          dune_mc.top_volume
-mc.liquid_flow:             dune_mc.liquid_flow
-mc.space_charge:            dune_mc.space_charge
-mc.with_cosmics:            dune_mc.with_cosmics
+core.application_version:           core.application.version
+core.wobconf:                       dune.wobconf
+dune.generators:                    dune_mc.generators
+dune_mc.gen_fcl_file:               dune_mc.gen_fcl_filename
+dune.mc.gen_fcl_filename:           dune_mc.gen_fcl_filename
+dune_mc.topvolume:                  dune_mc.top_volume
+mc.liquid_flow:                     dune_mc.liquid_flow
+mc.space_charge:                    dune_mc.space_charge
+mc.with_cosmics:                    dune_mc.with_cosmics
+
+#-------------------------------- ArtDAQ Stuff --------------------------------#
+
+CATEGORY artdaq:
+    description: "Art DAQ version information (last used in 2021)"
+    type: retired
+artdaq.version:
+artdaq.timestamp:
+
+CATEGORY artdaq-core:
+    description: "Art DAQ core version information (last used in 2021, illegal name)"
+    type: retired
+artdaq-core.version:
+artdaq-core.timestamp:
+
+CATEGORY dune-artdaq:
+    description: "DUNE Art DAQ version information (last used in 2021, illegal name)"
+    type: retired
+dune-artdaq.version:
+dune-artdaq.timestamp:
+
+CATEGORY dune-raw-data:
+    description: "DUNE raw data version information (last used in 2021, illegal name)"
+    type: retired
+dune-raw-data.version:
+dune-raw-data.timestamp:
 
 #----------------------------- Illegal Key Names ------------------------------#
 
-artdaq-core.version:        artdaq_core.version
-artdaq-core.timestamp:      artdaq_core.timestamp
-dune-artdaq.version:        dune_artdaq.version
-dune-artdaq.timestamp:      dune_artdaq.timestamp
-dune-raw-data.version:      dune_raw_data.version
-dune-raw-data.timestamp:    dune_raw_data.timestamp
 file.2x2_sim.version:       file.sim_2x2.version
