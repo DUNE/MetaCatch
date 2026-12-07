@@ -3,6 +3,8 @@
 import sys
 import re
 import enum
+from html import escape
+from importlib import resources
 from datetime import datetime, timezone
 from collections import defaultdict, ChainMap
 import metacat.webapi as metacat #pylint: disable=import-error
@@ -322,45 +324,69 @@ class Category():
             out["keys"][param] = spec
         return out
 
-    def html(self):
-        """Return an HTML representation of the category and its keys"""
-        level = self.name.count('.') + 1
-        indent = '  '*level
-        # Start with header row including category name, description, and type
-        out = f"{indent}<div class=\"row\">\n"
-        out += f"{indent}  <h{level}>{self.name}</h{level}>\n"
-        out += f"{indent}  <h{level+1}>{self.description or '(no description)'}</h{level+1}>\n"
-        lbl = self.type.name.lower() if self.type != CatType.DEFAULT else ""
-        out += f"{indent}  <h{level+1}>{lbl}</h{level+1}>\n"
-        out += f"{indent}</div>\n"
-        # If the category has subcategories, add a details section for them
+    @property
+    def n_active_keys(self) -> int:
+        """Return the number of current or deprecated keys in the category and subcategories"""
+        return sum(1 for k in self.all_keys if k in meta_keys and not meta_keys[k].retired)
+
+    def html_nav(self) -> str:
+        """Return an HTML navigation list entry for the category and its subcategories"""
+        name = escape(self.name)
+        status = "retired" if self.retired else "current"
+        out = f'<li data-cat="{name}" data-status="{status}">'
+        out += f'<a href="#cat_{name}"><span>{escape(self.name.rsplit(".", 1)[-1])}</span>'
+        out += f'<span class="count">{self.n_active_keys}</span></a>'
         if self.children:
-            n_children = len(self.children)
-            out += f"{indent}<details>\n"
-            lbl = "1 subcategory" if n_children == 1 else f"{n_children} subcategories"
-            out += f"{indent}  <summary><h{level+1}>{lbl}</h{level+1}></summary>\n"
-            for child in self.children:
-                out += child.html()
-            out += f"{indent}</details>\n"
-        # If the category has keys, add a details section for them
+            out += "<ul>" + "".join(c.html_nav() for c in sorted(self.children)) + "</ul>"
+        return out + "</li>\n"
+
+    def html(self) -> str:
+        """Return an HTML representation of the category, its keys, and its subcategories"""
+        depth = self.name.count('.')
+        level = min(depth + 2, 6)
+        name = escape(self.name)
+        status = "retired" if self.retired else "current"
+        out = f'<section class="category depth-{depth}" id="cat_{name}" data-status="{status}">\n'
+        # Header with the category name, badges, and description
+        out += '<header class="cat-head">\n'
+        prefix, _, leaf = self.name.rpartition('.')
+        prefix_html = f'<span class="prefix">{escape(prefix)}.</span>' if prefix else ""
+        out += f'<h{level} class="cat-name"><a href="#cat_{name}">{prefix_html}'
+        out += f'{escape(leaf)}</a></h{level}>\n'
+        badges = []
+        if self.required:
+            badges.append('<span class="badge req" title="Contains keys required for all '
+                          'files">required</span>')
+        if self.type == CatType.OPEN:
+            badges.append('<span class="badge open" title="Keys not listed in the '
+                          'specification may be added to this category">open</span>')
+        elif self.type == CatType.RESTRICTED:
+            badges.append('<span class="badge restricted" title="Only keys listed in the '
+                          'specification may be used in this category">restricted</span>')
+        elif self.type == CatType.RETIRED:
+            badges.append('<span class="badge retired" title="This category is no longer '
+                          'used">retired</span>')
+        if badges:
+            out += f'<span class="badges">{"".join(badges)}</span>\n'
+        if self.description:
+            out += f'<p class="cat-desc">{escape(self.description)}</p>\n'
+        out += '</header>\n'
+        # Keys in this category
         if self.keys:
-            n_keys = len(self.keys)
-            out += f"{indent}<details>\n"
-            lbl = "1 key" if n_keys == 1 else f"{n_keys} keys"
-            out += f"{indent}  <summary><h{level+1}>{lbl}</h{level+1}></summary>\n"
+            out += '<div class="keys">\n'
             for param in sorted(self.keys):
-                name = f"{self.name}.{param}"
-                key = meta_keys.get(name)
-                if key is None:
-                    desc = f"Replaced by {replaced_keys[name]}"
-                    out += f"{indent}  <div class=\"row\">\n"
-                    out += f"{indent}    <h3>{name}</h3>\n"
-                    out += f"{indent}    <h4>{desc}</h4>\n"
-                    out += f"{indent}  </div>\n"
+                full = f"{self.name}.{param}"
+                if (key := meta_keys.get(full)) is None:
+                    out += replaced_key_html(full)
                 else:
-                    out += key.html(name, indent + '  ')
-            out += f"{indent}</details>\n"
-        return out
+                    out += key.html(full)
+            out += '</div>\n'
+        # Subcategories
+        if self.children:
+            out += '<div class="subcats">\n'
+            out += "".join(child.html() for child in sorted(self.children))
+            out += '</div>\n'
+        return out + '</section>\n'
 
 class KeySpec:
     """Specification for a generic metadata key, see config/meta_keys.yaml for details"""
@@ -495,14 +521,73 @@ class KeySpec:
                 out.pop("type", None)
         return out
 
-    def html(self, name: str, indent: str = "") -> str:
+    def html_type(self) -> str:
+        """Return an HTML representation of the key type"""
+        return str(self.type)
+
+    def html_search(self) -> str:
+        """Return extra text (beyond name and description) that the page search should match"""
+        return ""
+
+    def html_extra(self) -> str:
+        """Return extra HTML details shown below the key's description"""
+        return ""
+
+    def html(self, name: str) -> str:
         """Return an HTML representation of the key"""
-        out = f"{indent}<div class=\"row\">\n"
-        out += f"{indent}  <h3>{name}</h3>\n"
-        out += f"{indent}  <h4>{self.description or '(no description)'}</h4>\n"
-        out += f"{indent}  <h4>{self.type}</h4>\n"
-        out += f"{indent}</div>\n"
-        return out
+        if self.retired:
+            status = "retired"
+        elif self.deprecated:
+            status = "deprecated"
+        else:
+            status = "current"
+        required = "all" if self.absolute else "cond" if self.conditional else "no"
+        text = f"{name} {self.description}".lower()
+        search = f"{text} {self.html_search()}".lower()
+        out = (f'<article class="key" id="key_{escape(name)}" data-status="{status}" '
+               f'data-required="{required}" data-text="{escape(text)}" '
+               f'data-search="{escape(search)}">\n')
+        # Key name, badges and type
+        prefix, _, leaf = name.rpartition('.')
+        out += '<div class="key-head">'
+        out += (f'<a class="key-name" href="#key_{escape(name)}"><span class="prefix">'
+                f'{escape(prefix)}.</span>{escape(leaf)}</a>')
+        if self.absolute:
+            out += '<span class="badge req" title="Required for all files">required</span>'
+        elif self.conditional:
+            cond = escape(self.required)
+            out += (f'<a class="badge cond" href="#cond_{slug(self.required)}" '
+                    f'title="Required for {cond} files">required for: {cond}</a>')
+        if self.deprecated:
+            out += ('<span class="badge deprecated" title="Still accepted, but should no '
+                    'longer be used">deprecated</span>')
+        elif self.retired:
+            out += '<span class="badge retired" title="No longer accepted">retired</span>'
+        out += f'<code class="type">{escape(self.html_type())}</code>'
+        out += '</div>\n'
+        # Description and any extra details
+        if self.description:
+            out += f'<p class="key-desc">{escape(self.description)}</p>\n'
+        else:
+            out += '<p class="key-desc none">No description</p>\n'
+        meta = []
+        if self.default is not None:
+            meta.append(f'default <code>{escape(repr(self.default))}</code>')
+        if meta:
+            out += f'<p class="key-meta">{" · ".join(meta)}</p>\n'
+        if self.checks:
+            out += '<ul class="checks">\n'
+            for expr, severity, msg in self.checks:
+                sev = severity.name.lower()
+                out += f'<li><span class="sev sev-{sev}">{sev}</span>'
+                if msg:
+                    out += f' {escape(msg)}'
+                else:
+                    out += f' ( <code>{escape(expr.source or str(expr))}</code> )'
+                out += '</li>\n'
+            out += '</ul>\n'
+        out += self.html_extra()
+        return out + '</article>\n'
 
     def fix(self, value):
         """Get the fixed value for a key, if any"""
@@ -631,14 +716,9 @@ class BoolKeySpec(KeySpec):
         out["values"] = {self.true, self.false}
         return out
 
-    def html(self, name: str, indent: str = "") -> str:
-        """Return an HTML representation of the key"""
-        out = f"{indent}<div class=\"row\">\n"
-        out += f"{indent}  <h3>{name}</h3>\n"
-        out += f"{indent}  <h4>{self.description or '(no description)'}</h4>\n"
-        out += f"{indent}  <h4>bool ({repr(self.true)}, {repr(self.false)})</h4>\n"
-        out += f"{indent}</div>\n"
-        return out
+    def html_type(self) -> str:
+        """Return an HTML representation of the key type"""
+        return f"bool ({repr(self.true)}, {repr(self.false)})"
 
     def check(self, value) -> tuple[list, EF]:
         """Check if a value is valid for the key"""
@@ -722,37 +802,48 @@ class OptionKeySpec(KeySpec):
         out["values"] = self.val_options.keys() | self.old_options.keys()
         return out
 
-    def html(self, name: str, indent: str = "") -> str:
-        """Return an HTML representation of the key"""
-        out = f"{indent}<div class=\"row\">\n"
-        out += f"{indent}  <h3>{name}</h3>\n"
-        out += f"{indent}  <h4>{self.description or '(no description)'}</h4>\n"
-        out += f"{indent}  <h4>{self.type}</h4>\n"
-        out += f"{indent}</div>\n"
+    def html_search(self) -> str:
+        """Return option values and descriptions so the page search can match them"""
+        opts = ChainMap(self.val_options, self.old_options, self.bad_options)
+        return " ".join(f"{opt} {desc}" for opt, desc in opts.items())
 
-        n_opts = len(self.val_options) + len(self.old_options) + len(self.bad_options)
-        out += f"{indent}<details>\n"
+    def html_extra(self) -> str:
+        """Return an HTML table of the key's options"""
+        n_opts = len(self.val_options) + len(self.old_options)
         lbl = "1 option" if n_opts == 1 else f"{n_opts} options"
-        out += f"{indent}  <summary><h4>{lbl}</h4></summary>\n"
-        for opt, desc in sorted(self.val_options.items()):
-            out += f"{indent}  <div class=\"row\">\n"
-            out += f"{indent}    <h4>{repr(opt)}</h4>\n"
-            out += f"{indent}    <h5>{desc or '(no description)'}</h5>\n"
-            out += f"{indent}  </div>\n"
-        for opt, desc in sorted(self.old_options.items()):
-            out += f"{indent}  <div class=\"row\">\n"
-            out += f"{indent}    <h4>{repr(opt)}</h4>\n"
-            out += f"{indent}    <h5>{desc or '(no description)'}</h5>\n"
-            out += f"{indent}    <h5>(deprecated)</h5>\n"
-            out += f"{indent}  </div>\n"
-        for opt, desc in sorted(self.bad_options.items()):
-            out += f"{indent}  <div class=\"row\">\n"
-            out += f"{indent}    <h4>{repr(opt)}</h4>\n"
-            out += f"{indent}    <h5>{desc or '(no description)'}</h5>\n"
-            out += f"{indent}    <h5>(retired)</h5>\n"
-            out += f"{indent}  </div>\n"
-        out += f"{indent}</details>\n"
-        return out
+        if self.bad_options:
+            lbl += f' <span class="muted">+ {len(self.bad_options)} retired</span>'
+        if n_fixes := len(self.fixes) - (1 if None in self.fixes else 0):
+            fix_lbl = "1 fix" if n_fixes == 1 else f"{n_fixes} fixes"
+            lbl += f' <span class="muted">+ {fix_lbl}</span>'
+        out = f'<details class="options"><summary>{lbl}</summary>\n<table>\n'
+        if self.default is not None:
+            out += f'<tr data-status="current"><td><code>{escape(repr(self.default))}</code>'
+            out += ' <span class="badge default">default</span>'
+            desc = self.val_options[self.default]
+            desc_html = escape(desc) if desc else '<span class="muted">&mdash;</span>'
+            out += f'</td><td>{desc_html}</td></tr>\n'
+        for opts, status in [
+            (self.val_options, "current"),
+            (self.old_options, "deprecated"),
+            (self.bad_options, "retired"),
+        ]:
+            for opt, desc in sorted(opts.items()):
+                if opt == self.default:
+                    continue
+                out += f'<tr data-status="{status}"><td><code>{escape(repr(opt))}</code>'
+                if status != "current":
+                    out += f' <span class="badge {status}">{status}</span>'
+                desc_html = escape(desc) if desc else '<span class="muted">&mdash;</span>'
+                out += f'</td><td>{desc_html}</td></tr>\n'
+        for bad, replacement in sorted(self.fixes.items()):
+            if bad is None:
+                continue
+            out += f'<tr data-status="retired"><td><code>{escape(repr(bad))}</code>'
+            out += ' <span class="badge replaced">replaced</span>'
+            desc_html = f"Replaced by <strong>{escape(repr(replacement))}</strong>"
+            out += f'</td><td>{desc_html}</td></tr>\n'
+        return out + '</table>\n</details>\n'
 
     def check(self, value) -> tuple[list, EF]:
         """Check if the value is valid according to the key's specification"""
@@ -832,11 +923,8 @@ class ParamKeySpec(KeySpec):
             out["pattern"] = self.pattern
         return out
 
-    def html(self, name: str, indent: str = "") -> str:
-        """Return an HTML representation of the key"""
-        out = f"{indent}<div class=\"row\">\n"
-        out += f"{indent}  <h3>{name}</h3>\n"
-        out += f"{indent}  <h4>{self.description or '(no description)'}</h4>\n"
+    def html_type(self) -> str:
+        """Return an HTML representation of the key's type"""
         type_str = str(self.type)
         if self.pattern is not None:
             type_str += f" ~ {repr(self.pattern)}"
@@ -846,9 +934,7 @@ class ParamKeySpec(KeySpec):
             type_str += f" >= {repr(self.min)}"
         elif self.max is not None:
             type_str += f" <= {repr(self.max)}"
-        out += f"{indent}  <h4>{type_str}</h4>\n"
-        out += f"{indent}</div>\n"
-        return out
+        return type_str
 
     def check(self, value) -> tuple[list, EF]:
         """Check if the value is valid according to the key's specification"""
@@ -1148,14 +1234,85 @@ def export() -> dict:
         print(f"Skipping {len(optional)} optional categories:\n  {cats}")
     return out
 
+def slug(text: str) -> str:
+    """Convert arbitrary text (e.g. a condition name) into a string usable as an HTML id"""
+    return re.sub(r'[^A-Za-z0-9_.]+', '-', text).strip('-').lower()
+
+def replaced_key_html(name: str) -> str:
+    """Return an HTML representation of a key that has been replaced by another key"""
+    target = replaced_keys[name]
+    prefix, _, leaf = name.rpartition('.')
+    text = f"{name} {target}".lower()
+    return (
+        f'<article class="key replaced" id="key_{escape(name)}" data-status="replaced" '
+        f'data-required="no" data-text="{escape(text)}" data-search="{escape(text)}">\n'
+        f'<div class="key-head"><a class="key-name" href="#key_{escape(name)}">'
+        f'<span class="prefix">{escape(prefix)}.</span>{escape(leaf)}</a>'
+        f'<span class="badge replaced">replaced</span></div>\n'
+        f'<p class="key-desc">Replaced by <a class="key-link" href="#key_{escape(target)}">'
+        f'{escape(target)}</a></p>\n</article>\n'
+    )
+
+def conditions_html() -> str:
+    """Return an HTML table describing the conditional requirements"""
+    out = '<table class="conditions">\n<thead><tr><th>Condition</th><th>Applies when</th>'
+    out += '<th class="num">Keys</th></tr></thead>\n<tbody>\n'
+    rows = [("all", None)] + sorted((k, v) for k, v in conditions.items() if k is not None)
+    for name, cond in rows:
+        if cond is None:
+            when = "Always: these keys are required for every file"
+            n_keys = len(conditions[None].keys)
+        else:
+            parts = []
+            if cond.expr is not None:
+                parts.append(f"<code>{escape(cond.expr.source or str(cond.expr))}</code>")
+            if cond.category is not None:
+                cat = escape(cond.category)
+                parts.append(f'any key in <a href="#cat_{cat}"><code>{cat}.*</code></a> is present')
+            when = " <em>or</em> ".join(parts)
+            n_keys = len(cond.keys)
+        out += (f'<tr id="cond_{slug(name)}"><td><span class="badge '
+                f'{"req" if cond is None else "cond"}">{escape(name)}</span></td>'
+                f'<td>{when}</td><td class="num">{n_keys}</td></tr>\n')
+    return out + '</tbody>\n</table>\n'
+
 def html() -> str:
-    """Convert the specification to HTML for display in a web browser"""
-    top_cats = (spec for cat, spec in categories.items() if cat is not None and '.' not in cat)
-    out = "<body>\n"
-    for cat in sorted(top_cats):
-        out += cat.html()
-    out += "</body>\n"
-    return out
+    """Convert the specification to a standalone HTML page for display in a web browser"""
+    top_cats = sorted(cat for name, cat in categories.items() if name is not None and '.' not in name)
+    # Count the keys by status for the summary
+    counts = defaultdict(int)
+    for key in meta_keys.values():
+        if key.retired:
+            counts["retired"] += 1
+        elif key.deprecated:
+            counts["deprecated"] += 1
+        else:
+            counts["current"] += 1
+        if key.absolute:
+            counts["required"] += 1
+    counts["replaced"] = len(replaced_keys)
+    counts["categories"] = sum(1 for name, cat in categories.items()
+                               if name is not None and not cat.retired)
+    # Fill in the page template
+    template = resources.files(__package__).joinpath("config", "spec_page.html")
+    page = template.read_text(encoding="utf-8")
+    fields = {
+        "VERSION":      escape(str(synchronization.get("client_spec", "unknown"))),
+        "GENERATED":    datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        "PKG_VERSION":  escape(__version__),
+        "NAV":          "".join(cat.html_nav() for cat in top_cats),
+        "CONDITIONS":   conditions_html(),
+        "CATEGORIES":   "".join(cat.html() for cat in top_cats),
+    }
+    fields.update({f"N_{k.upper()}": str(v) for k, v in counts.items()})
+    for field, value in fields.items():
+        page = page.replace(f"{{{{{field}}}}}", value)
+    return page
+
+def write_html(path: str):
+    """Write the specification as a standalone HTML page"""
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(html())
 
 def load():
     """Load the spec from the specification.yaml file"""

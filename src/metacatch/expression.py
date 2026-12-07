@@ -93,6 +93,7 @@ def check_op(op, category = None):
 
 class Expression(ABC):
     """Base class for expressions"""
+    source: str = ""    # Original expression string, set by parse() on the top-level expression
 
     @abstractmethod
     def errors(self, keys: Mapping) -> list[str]:
@@ -372,6 +373,7 @@ def parse(cond: str, debug=False) -> Expression:
             msg = f"{msg}: '{err}'"
         raise SyntaxError(msg) from e
     expr = parse_node(tree.body)
+    expr.source = cond
     if debug:
         print(f"Parsed expression '{cond}':\n  {str(expr)}")
     return expr
