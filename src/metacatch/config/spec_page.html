@@ -346,8 +346,20 @@
   .kform .radios { display: flex; flex-wrap: wrap; gap: 4px 14px; padding-top: 5px; }
   .kform .radios label { display: inline-flex; gap: 5px; align-items: center; cursor: pointer; }
   .kform .sub { grid-column: 2; display: flex; flex-direction: column; gap: 6px; }
-  .kform .opt-row { display: grid; grid-template-columns: minmax(80px, 1fr) minmax(0, 2fr) auto; gap: 6px; }
-  .kform .opt-row .link-btn { color: var(--red); padding: 0 4px; }
+  .kform .opt-row { display: grid; grid-template-columns: minmax(80px, 1fr) minmax(0, 2fr) auto; gap: 6px; align-items: center; }
+  .kform .opt-val { font: 13px var(--mono); padding: 5px 0; overflow-wrap: anywhere; }
+  .kform .opt-row[data-status="retired"] .opt-val { text-decoration: line-through; color: var(--faint); }
+  .kform select.status-sel { font-size: 13px; padding: 4px 6px; }
+  .kform select.status-sel[data-status="current"] { color: var(--green); }
+  .kform select.status-sel[data-status="deprecated"] { color: var(--amber); background: var(--amber-soft); }
+  .kform select.status-sel[data-status="retired"] { color: var(--red); background: var(--red-soft); }
+  .kform select.status-sel[data-status="replaced"] { color: var(--muted); background: var(--gray-soft); }
+  .kform .opt-target-wrap { display: flex; align-items: center; gap: 8px; }
+  .kform .opt-target-wrap .arrow { color: var(--faint); font-size: 15px; }
+  .kform select.opt-target { flex: 1; min-width: 0; font-family: var(--mono); font-size: 13px; }
+  .kform .opt-row[data-status="replaced"] .opt-val { color: var(--faint); }
+  .kform select.status-sel option { color: var(--text); background: var(--surface); }
+  .kform select.invalid, .kform input.invalid, .kform input[type=text].invalid:focus { border-color: var(--red); outline: 2px solid var(--red); outline-offset: -1px; }
   .kform .range input[type=text] { width: 110px; }
   .kform .range input.pattern { width: 220px; font-family: var(--mono); font-size: 13px; }
   .kform .error { grid-column: 2; color: var(--red); font-size: 13px; }
@@ -364,6 +376,11 @@
   }
   .edit-btn::before { content: "✎ "; }
   .edit-btn:hover, .edit-btn:focus-visible { color: var(--accent); border-color: var(--accent); }
+  /* Keys that are already fully specified only show the button when hovered */
+  @media (hover: hover) {
+    .edit-btn.faded { opacity: 0; transition: opacity 0.15s; }
+    article.key:hover .edit-btn.faded, .edit-btn.faded:focus-visible { opacity: 1; }
+  }
   .key-edit { margin-top: 6px; font-size: 14px; }
   .key-edit:empty { display: none; }
   .suggested .summary { color: var(--muted); font-family: var(--mono); font-size: 12.5px; margin-left: 6px; }
@@ -438,7 +455,7 @@
     <span class="stat"><b>{{N_RETIRED}}</b>retired</span>
     <span class="stat"><b>{{N_REPLACED}}</b>replaced</span>
     <span class="stat"><b>{{N_CATEGORIES}}</b>categories</span>
-    <a class="stat" href="#" id="stat-missing" title="Show keys and values that need a description"><b>{{N_MISSING}}</b>descriptions missing</a>
+    <a class="stat" href="#" id="stat-missing" title="Show keys missing a description or type, or with values missing a description"><b>{{N_MISSING}}</b>details missing <span class="muted">(+{{N_MISSING_RETIRED}} retired)</span></a>
   </div>
 </header>
 
@@ -621,6 +638,15 @@
   function renderSlot(slot, editing = false) {
     const s = suggestions.get(slotId(slot));
     slot.replaceChildren();
+    // The editor has its own copy of the options, so collapse the key's list while it is open
+    const opts = slot.closest('article.key')?.querySelector('details.options');
+    if (opts && editing) {
+      if (opts.dataset.wasOpen === undefined) opts.dataset.wasOpen = opts.open ? '1' : '';
+      opts.open = false;
+    } else if (opts && opts.dataset.wasOpen !== undefined) {
+      opts.open = opts.dataset.wasOpen === '1';
+      delete opts.dataset.wasOpen;
+    }
     if (editing) {
       renderKeyForm(slot, s);
     } else if (s) {
@@ -659,7 +685,7 @@
   function canon(c) {
     if (!c) return 'null';
     if (c.kind === 'options') {
-      return JSON.stringify(['options', c.options.map(o => [o.value, o.desc || ''])
+      return JSON.stringify(['options', c.options.map(o => [o.value, o.desc || '', o.status || 'current', o.target ?? null])
         .sort((a, b) => String(a[0]).localeCompare(String(b[0])))]);
     }
     if (c.kind === 'range') return JSON.stringify(['range', c.min ?? null, c.max ?? null, c.pattern ?? null]);
@@ -669,7 +695,12 @@
   // Human-readable description of a constraint
   function constraintText(c, type) {
     if (!c) return 'none';
-    if (c.kind === 'options') return `one of ${c.options.length} value${c.options.length === 1 ? '' : 's'}`;
+    if (c.kind === 'options') {
+      const n = st => c.options.filter(o => (o.status || 'current') === st).length;
+      const [cur, dep, ret, rep] = [n('current'), n('deprecated'), n('retired'), n('replaced')];
+      return `one of ${cur} value${cur === 1 ? '' : 's'}` + (dep ? `, ${dep} deprecated` : '')
+        + (ret ? `, ${ret} retired` : '') + (rep ? `, ${rep} replaced` : '');
+    }
     if (c.kind === 'bool') return `stored as ${c.t} / ${c.f}`;
     const parts = [];
     if (c.min !== undefined && c.max !== undefined) parts.push(`in [${lit(c.min, type)}, ${lit(c.max, type)}]`);
@@ -679,15 +710,21 @@
     return parts.join(' ');
   }
 
-  // Differences between two option lists: added, removed, and changed descriptions
+  // Differences between two option lists: added values, changed descriptions, and changed status
+  // (including a replaced value pointing at a different replacement)
   function optionDiff(a, b) {
-    const before = new Map((a?.kind === 'options' ? a.options : []).map(o => [o.value, o.desc || '']));
-    const after = new Map((b?.kind === 'options' ? b.options : []).map(o => [o.value, o.desc || '']));
+    const norm = c => new Map((c?.kind === 'options' ? c.options : [])
+      .map(o => [o.value, { desc: o.desc || '', status: o.status || 'current', target: o.target }]));
+    const before = norm(a), after = norm(b);
+    const kept = [...after].filter(([v]) => before.has(v));
     return {
       added: [...after].filter(([v]) => !before.has(v)),
       removed: [...before.keys()].filter(v => !after.has(v)),
-      changed: [...after].filter(([v, d]) => before.has(v) && before.get(v) !== d)
-                         .map(([v, d]) => [v, before.get(v), d]),
+      changed: kept.filter(([v, o]) => before.get(v).desc !== o.desc && o.status !== 'replaced')
+                   .map(([v, o]) => [v, before.get(v).desc, o.desc]),
+      status: kept.filter(([v, o]) => before.get(v).status !== o.status
+                                      || (o.status === 'replaced' && before.get(v).target !== o.target))
+                  .map(([v, o]) => [v, before.get(v), o]),
     };
   }
 
@@ -706,6 +743,7 @@
         if (d.added.length) bits.push(`+${d.added.length}`);
         if (d.removed.length) bits.push(`−${d.removed.length}`);
         if (d.changed.length) bits.push(`${d.changed.length} described`);
+        if (d.status.length) bits.push(`${d.status.length} status`);
         parts.push(`values ${bits.join(', ')}`);
       } else if (!s.constraint) {
         parts.push('no constraints');
@@ -747,7 +785,8 @@
 
     // Description
     const desc = el('input', { type: 'text', className: 'wide', maxLength: 300, value: start.text,
-                               placeholder: 'What does this key record?' });
+                               placeholder: 'What does this key record? (required)' });
+    desc.addEventListener('input', () => { if (desc.value.trim()) desc.classList.remove('invalid'); });
     form.append(el('span', { className: 'lbl', textContent: 'Description' }), desc);
 
     // Type
@@ -779,28 +818,86 @@
     }
     radio[pc.kind === 'options' || pc.kind === 'range' ? pc.kind : 'none'].checked = true;
 
-    // Allowed values editor
+    // Allowed values editor: existing values are fixed, but their description and status can change
+    const curValues = new Set(cur.constraint?.kind === 'options' ? cur.constraint.options.map(o => o.value) : []);
     const optBox = el('div', { className: 'sub' });
     const optRows = el('div', { className: 'sub', style: 'grid-column: auto' });
-    const addOptRow = (v = '', d = '') => {
-      const vi = el('input', { type: 'text', value: v, placeholder: 'value' });
-      const di = el('input', { type: 'text', value: d, placeholder: 'description (optional)' });
-      const rm = el('button', { type: 'button', className: 'link-btn', textContent: '✕', title: 'Remove' });
-      const row = el('div', { className: 'opt-row' }, vi, di, rm);
-      rm.onclick = () => row.remove();
-      optRows.append(row);
-      return vi;
+    const curStatus = new Map(cur.constraint?.kind === 'options'
+      ? cur.constraint.options.map(o => [o.value, o.status || 'current']) : []);
+    const formType = () => typeString({ base: base.value, key: base.value === 'dict' ? keyT.value : '', val: valT.value });
+    // The value a row stands for (undefined for a blank or invalid new value)
+    const rowValue = row => {
+      if ('fixedValue' in row) return row.fixedValue;
+      const raw = row.querySelector('.opt-new').value.trim();
+      if (!raw) return undefined;
+      const [v, e] = parseVal(raw, formType(), '');
+      return e ? undefined : v;
     };
-    (pc.kind === 'options' ? pc.options : [{ value: '', desc: '' }])
-      .forEach(o => addOptRow(o.value === '' ? '' : String(o.value), o.desc || ''));
+    // New values, and any change of status, must be explained (replaced values name their replacement)
+    const needsDesc = row => row.dataset.status !== 'replaced'
+      && (!('fixedValue' in row) || row.dataset.status !== curStatus.get(row.fixedValue));
+    const syncRow = row => {
+      const st = row.dataset.status;
+      const di = row.querySelector('.opt-desc'), tg = row.querySelector('.opt-target');
+      di.hidden = st === 'replaced';
+      tg.parentElement.hidden = st !== 'replaced';
+      di.placeholder = !needsDesc(row) ? 'description (optional)'
+        : 'fixedValue' in row ? `why is it ${st} now? (required)` : 'description (required)';
+      if (di.value.trim()) di.classList.remove('invalid');
+      if (tg.value) tg.classList.remove('invalid');
+    };
+    // Rebuild every "replaced by" dropdown from the values that are currently current or deprecated
+    const refreshTargets = () => {
+      const rows = [...optRows.children];
+      const choices = rows.filter(r => r.dataset.status === 'current' || r.dataset.status === 'deprecated')
+                          .map(r => rowValue(r)).filter(v => v !== undefined);
+      for (const row of rows) {
+        const tg = row.querySelector('.opt-target');
+        const want = tg.value || (row.pendingTarget !== undefined ? JSON.stringify(row.pendingTarget) : '');
+        tg.replaceChildren(el('option', { value: '', textContent: 'replaced by…' }));
+        const self = rowValue(row);
+        for (const v of choices) {
+          if (v === self) continue;
+          tg.append(el('option', { value: JSON.stringify(v), textContent: lit(v, typeof v === 'string' ? 'str' : 'int') }));
+        }
+        tg.value = [...tg.options].some(o => o.value === want) ? want : '';
+        if (tg.value) delete row.pendingTarget;
+        syncRow(row);
+      }
+    };
+    const addOptRow = (o = { value: '', desc: '', status: 'current' }) => {
+      const row = el('div', { className: 'opt-row' });
+      row.dataset.status = o.status || 'current';
+      if (o.target !== undefined) row.pendingTarget = o.target;
+      let first;
+      if (curValues.has(o.value)) {
+        row.fixedValue = o.value;
+        first = el('span', { className: 'opt-val', textContent: lit(o.value, typeof o.value === 'string' ? 'str' : 'int') });
+      } else {
+        first = el('input', { type: 'text', className: 'opt-new', value: o.value === '' ? '' : String(o.value), placeholder: 'new value' });
+        first.addEventListener('change', refreshTargets);
+      }
+      const di = el('input', { type: 'text', className: 'opt-desc', value: o.desc || '' });
+      di.addEventListener('input', () => syncRow(row));
+      const tg = el('select', { className: 'opt-target', title: 'The value that replaces this one' });
+      tg.addEventListener('change', () => syncRow(row));
+      const st = el('select', { className: 'status-sel', title: 'Status of this value' });
+      for (const x of ['current', 'deprecated', 'retired', 'replaced']) st.append(el('option', { value: x, textContent: x }));
+      st.value = st.dataset.status = row.dataset.status;
+      st.onchange = () => { row.dataset.status = st.dataset.status = st.value; refreshTargets(); };
+      const tgWrap = el('span', { className: 'opt-target-wrap' },
+                        el('span', { className: 'arrow', textContent: '→', ariaHidden: 'true' }), tg);
+      row.append(first, di, tgWrap, st);
+      optRows.append(row);
+      return first;
+    };
+    (pc.kind === 'options' ? pc.options : [{ value: '', desc: '', status: 'current' }]).forEach(o => addOptRow(o));
+    refreshTargets();
     const addOpt = el('button', { type: 'button', className: 'link-btn', textContent: '+ Add value',
                                   style: 'align-self: start' });
-    addOpt.onclick = () => addOptRow().focus();
-    optBox.append(optRows, addOpt);
-    if (cur.constraint?.n_other) {
-      optBox.append(el('span', { className: 'hint',
-        textContent: `This key also has ${cur.constraint.n_other} deprecated or retired value(s), not listed here. Describe changes to them under Notes.` }));
-    }
+    addOpt.onclick = () => { const x = addOptRow(); refreshTargets(); x.focus(); };
+    optBox.append(optRows, addOpt,
+      el('span', { className: 'hint', textContent: 'Deprecated values are accepted with a warning, retired values are rejected, and replaced values are automatically fixed to their replacement. New values and any change of status need a description. New values left blank are ignored.' }));
 
     // Range / pattern editor
     const minI = el('input', { type: 'text', placeholder: 'min', value: pc.min ?? '' });
@@ -858,16 +955,49 @@
       let c = null;
       if (SCALARS.includes(t) && kind() === 'options') {
         const options = [], seen = new Set();
-        for (const row of optRows.children) {
-          const [vi, di] = row.querySelectorAll('input');
-          if (!vi.value.trim()) continue;
-          const [v, e] = parseVal(vi.value, t, `Value '${vi.value.trim()}'`);
-          if (e) return { error: e };
+        const rows = [...optRows.children];
+        for (const row of rows) {
+          let v;
+          if ('fixedValue' in row) {
+            v = row.fixedValue;
+          } else {
+            const raw = row.querySelector('.opt-new').value;
+            if (!raw.trim()) continue;
+            let e;
+            [v, e] = parseVal(raw, t, `Value '${raw.trim()}'`);
+            if (e) return { error: e };
+          }
           if (seen.has(v)) return { error: `Value '${v}' is listed twice` };
           seen.add(v);
-          options.push({ value: v, desc: di.value.trim().replace(/\s+/g, ' ') });
+          const st = row.dataset.status;
+          if (st === 'replaced') {
+            const tg = row.querySelector('.opt-target');
+            if (!tg.value) {
+              tg.classList.add('invalid');
+              tg.focus();
+              return { error: `Choose the value that replaces '${v}'` };
+            }
+            options.push({ value: v, desc: '', status: st, target: JSON.parse(tg.value) });
+            continue;
+          }
+          const di = row.querySelector('.opt-desc');
+          const d = di.value.trim().replace(/\s+/g, ' ');
+          if (!d && needsDesc(row)) {
+            di.classList.add('invalid');
+            di.focus();
+            return { error: 'fixedValue' in row
+              ? `Explain why '${v}' is now ${st}`
+              : `Add a description for the new value '${v}'` };
+          }
+          options.push({ value: v, desc: d, status: st });
         }
-        if (!options.length) return { error: 'Add at least one allowed value, or choose another constraint' };
+        // Replacements must point at values that stay current or deprecated
+        const valid = new Set(options.filter(o => o.status === 'current' || o.status === 'deprecated').map(o => o.value));
+        const bad = options.find(o => o.status === 'replaced' && !valid.has(o.target));
+        if (bad) return { error: `'${bad.value}' is replaced by '${bad.target}', which is not a current or deprecated value` };
+        if (!options.some(o => o.status === 'current')) {
+          return { error: 'At least one value must be current, or choose another constraint' };
+        }
         c = { kind: 'options', options };
       } else if (SCALARS.includes(t) && kind() === 'range') {
         c = { kind: 'range' };
@@ -894,6 +1024,11 @@
       if (n) out.notes = n;
       if (Object.keys(out).length === 2) {
         return { error: 'Nothing has changed yet' };
+      }
+      if (!text) {
+        desc.classList.add('invalid');
+        desc.focus();
+        return { error: 'Describe what this key records, as well as suggesting your other changes' };
       }
       return out;
     }
@@ -965,8 +1100,15 @@
           lines.push(`| Constraints | ${cell(constraintText(cur.constraint, cur.type))} | ${cell(constraintText(s.constraint, type))} |`);
           if (s.constraint?.kind === 'options' && cur.constraint?.kind === 'options') {
             const d = optionDiff(cur.constraint, s.constraint);
-            if (d.added.length) lines.push('', '**Add values:**', ...d.added.map(([v, t]) => `- ${code(lit(v, type))}${t ? ': ' + t : ''}`));
+            const label = o => o.status === 'replaced' ? `replaced by ${code(lit(o.target, type))}` : o.status;
+            if (d.added.length) lines.push('', '**Add values:**',
+              ...d.added.map(([v, o]) => `- ${code(lit(v, type))}${o.status !== 'current' ? ' (' + label(o) + ')' : ''}${o.desc ? ': ' + o.desc : ''}`));
+            if (d.status.length) lines.push('', '**Change value status:**',
+              ...d.status.map(([v, a, b]) => `- ${code(lit(v, type))}: ${label(a)} → ${label(b)}${b.desc && b.status !== 'replaced' ? ': ' + b.desc : ''}`));
             if (d.removed.length) lines.push('', '**Remove values:**', ...d.removed.map(v => `- ${code(lit(v, type))}`));
+            // Descriptions of values whose status changed are already shown with the status change
+            const restated = new Set(d.status.map(([v]) => v));
+            d.changed = d.changed.filter(([v]) => !restated.has(v));
             if (d.changed.length) lines.push('', '**Change value descriptions:**',
               ...d.changed.map(([v, a, b]) => `- ${code(lit(v, type))}: ${a ? '"' + a + '"' : '(none)'} → ${b ? '"' + b + '"' : '(none)'}`));
           }
@@ -1000,8 +1142,17 @@
         if (c.pattern !== undefined) yaml.push(`    pattern: ${JSON.stringify(c.pattern)}`);
       }
       if (c?.kind === 'options') {
-        yaml.push('    options:');
-        for (const o of c.options) yaml.push(`        ${lit(o.value, type)}: ${o.desc ? JSON.stringify(o.desc) : ''}`.trimEnd());
+        // Current values go under options, deprecated under warnings, retired under errors,
+        // and replaced values under fixes (mapping to their replacement)
+        for (const [field, st] of [['options', 'current'], ['warnings', 'deprecated'], ['errors', 'retired'], ['fixes', 'replaced']]) {
+          const opts = c.options.filter(o => (o.status || 'current') === st);
+          if (!opts.length) continue;
+          yaml.push(`    ${field}:`);
+          for (const o of opts) {
+            const rhs = st === 'replaced' ? lit(o.target, type) : o.desc ? JSON.stringify(o.desc) : '';
+            yaml.push(`        ${lit(o.value, type)}: ${rhs}`.trimEnd());
+          }
+        }
       }
     }
     lines.push('', '<details><summary>YAML for specification.yaml</summary>', '', '```yaml', ...yaml, '```', '', '</details>');

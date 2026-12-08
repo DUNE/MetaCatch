@@ -326,6 +326,21 @@ class Category():
         return out
 
     @property
+    def sorted_keys(self) -> list[tuple]:
+        """Return a list of key names and specs, sorted for display"""
+        current = []
+        replaced = []
+        # Process the keys in alphabetical order
+        for param in sorted(self.keys):
+            name = f"{self.name}.{param}"
+            if (key := meta_keys.get(name)) is None:
+                replaced.append((name, None))
+            else:
+                current.append((name, key))
+        # Sort current keys by spec, which should leave ties in alphabetical order
+        return sorted(current, key=lambda x: x[1]) + replaced
+
+    @property
     def n_active_keys(self) -> int:
         """Return the number of current or deprecated keys in the category and subcategories"""
         return sum(1 for k in self.all_keys if k in meta_keys and not meta_keys[k].retired)
@@ -367,7 +382,7 @@ class Category():
         elif self.type == CatType.RETIRED:
             badges.append('<span class="badge retired" title="This category is no longer '
                           'used">retired</span>')
-            if format_key(self.name) != self.name:
+            if format_key(name) != name:
                 badges.append('<span class="badge illegal" title="This category name does not '
                             'follow the standard naming convention">illegal</span>')
         if badges:
@@ -378,9 +393,8 @@ class Category():
         # Keys in this category
         if self.keys:
             out += '<div class="keys">\n'
-            for param in sorted(self.keys):
-                full = f"{self.name}.{param}"
-                if (key := meta_keys.get(full)) is None:
+            for full, key in self.sorted_keys:
+                if key is None:
                     out += replaced_key_html(full)
                 else:
                     out += key.html(full)
@@ -499,6 +513,34 @@ class KeySpec:
             return conditions[self.required].category
         return None
 
+    def __lt__(self, other):
+        """Order keys for display"""
+        # Put replaced keys (spec = None) last
+        if other is None:
+            return True
+        # Put absolute requirements first
+        if self.absolute != other.absolute:
+            return self.absolute
+        # Put conditional requirements next, in alphabetical order of the condition name
+        if self.conditional != other.conditional:
+            return self.conditional
+        if self.required != other.required:
+            return self.required < other.required
+        # Put current and deprecated keys before retired keys
+        if self.retired != other.retired:
+            return not self.retired
+        # Put current keys before deprecated keys
+        if self.deprecated != other.deprecated:
+            return not self.deprecated
+        # Put keys with descriptions before those without
+        if bool(self.description) != bool(other.description):
+            return bool(self.description)
+        # Put keys with types before those without
+        if bool(self.type.type) != bool(other.type.type):
+            return bool(self.type.type)
+        # Otherwise, don't care about the order
+        return False
+
     @property
     def default(self):
         """Return the default value for the key, if any"""
@@ -539,7 +581,7 @@ class KeySpec:
 
     def missing_info(self) -> int:
         """Return the number of descriptions (key and option) that users could suggest"""
-        return int(not self.description) + int(not self.type)
+        return int(not self.description) + int(self.type.type is None)
 
     def html_constraint(self) -> dict|None:
         """Return the key's value constraints (beyond its type) for the page's suggestion form"""
@@ -594,14 +636,15 @@ class KeySpec:
                         'standard naming convention">illegal</span>')
         out += f'<code class="type">{escape(self.html_type())}</code>'
         out += '</div>\n'
-        # Description, with a button to suggest changes to the key (except for retired keys)
+        # Description, with a button to suggest changes to the key
         if self.description:
             desc = f'<p class="key-desc">{escape(self.description)}</p>'
         else:
             desc = '<p class="key-desc none">No description</p>'
-        if not self.retired:
-            desc += (f'<button type="button" class="edit-btn" data-edit="{escape(name)}" '
-                     f'title="Suggest a change to this key">Suggest edit</button>')
+        # The button is faded out for keys that are already fully specified
+        faded = " faded" if self.missing_info() == 0 else ""
+        desc += (f'<button type="button" class="edit-btn{faded}" data-edit="{escape(name)}" '
+                 f'title="Suggest a change to this key">Suggest edit</button>')
         out += f'<div class="key-desc-row">{desc}</div>\n'
         meta = []
         if self.default is not None:
@@ -621,9 +664,8 @@ class KeySpec:
             out += '</ul>\n'
         out += self.html_extra()
         # Placeholder where the page script shows the suggestion form or a saved suggestion
-        if not self.retired:
-            out += (f'<div class="key-edit" data-key="{escape(name)}" '
-                    f'data-current="{escape(self.html_current())}"></div>\n')
+        out += (f'<div class="key-edit" data-key="{escape(name)}" '
+                f'data-current="{escape(self.html_current())}"></div>\n')
         return out + '</article>\n'
 
     def fix(self, value):
@@ -851,12 +893,23 @@ class OptionKeySpec(KeySpec):
         return " ".join(f"{opt} {desc}" for opt, desc in opts.items())
 
     def html_constraint(self) -> dict|None:
-        """Return the key's valid options (deprecated and retired options can't be edited)"""
-        return {
-            "kind": "options",
-            "options": [{"value": v, "desc": d} for v, d in sorted(self.val_options.items())],
-            "n_other": len(self.old_options) + len(self.bad_options),
-        }
+        """Return all of the key's options with their status (current, deprecated, retired, or
+        replaced, where replaced values are the key's fixes and carry the value they map to)"""
+        options = []
+        for opts, status in [
+            (self.val_options, "current"),
+            (self.old_options, "deprecated"),
+            (self.bad_options, "retired"),
+        ]:
+            options += [{"value": v, "desc": d, "status": status} for v, d in sorted(opts.items())]
+        options += [{"value": bad, "desc": "", "status": "replaced", "target": good}
+                    for bad, good in self.value_fixes()]
+        return {"kind": "options", "options": options}
+
+    def value_fixes(self) -> list[tuple]:
+        """Return the key's (bad value, replacement) fixes, sorted, excluding the default value"""
+        return sorted(((k, v) for k, v in self.fixes.items() if k is not None),
+                      key=lambda kv: repr(kv[0]))
 
     def missing_info(self) -> int:
         """Return the number of descriptions (key and option) that users could suggest"""
@@ -898,9 +951,7 @@ class OptionKeySpec(KeySpec):
             for opt, desc in sorted(opts.items()):
                 if opt != self.default:
                     out += self.html_option_row(opt, desc, status)
-        for bad, replacement in sorted(self.fixes.items()):
-            if bad is None:
-                continue
+        for bad, replacement in self.value_fixes():
             out += f'<tr data-status="retired"><td><code>{escape(repr(bad))}</code>'
             out += ' <span class="badge replaced">replaced</span>'
             desc_html = f"Replaced by <strong>{escape(repr(replacement))}</strong>"
@@ -1368,7 +1419,10 @@ def html() -> str:
             counts["current"] += 1
         if key.absolute:
             counts["required"] += 1
-        counts["missing"] += key.missing_info()
+        # Missing details on retired keys are counted separately, since they matter less
+        counts["missing_retired" if key.retired else "missing"] += key.missing_info()
+    counts["missing"] += 0           # Make sure the page fields exist even when zero
+    counts["missing_retired"] += 0
     counts["replaced"] = len(replaced_keys)
     counts["categories"] = sum(1 for name, cat in categories.items()
                                if name is not None and not cat.retired)
