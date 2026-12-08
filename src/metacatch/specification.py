@@ -367,6 +367,9 @@ class Category():
         elif self.type == CatType.RETIRED:
             badges.append('<span class="badge retired" title="This category is no longer '
                           'used">retired</span>')
+            if format_key(self.name) != self.name:
+                badges.append('<span class="badge illegal" title="This category name does not '
+                            'follow the standard naming convention">illegal</span>')
         if badges:
             out += f'<span class="badges">{"".join(badges)}</span>\n'
         if self.description:
@@ -534,9 +537,9 @@ class KeySpec:
         """Return extra HTML details shown below the key's description"""
         return ""
 
-    def missing_descriptions(self) -> int:
+    def missing_info(self) -> int:
         """Return the number of descriptions (key and option) that users could suggest"""
-        return int(not self.description and not self.retired)
+        return int(not self.description) + int(not self.type)
 
     def html_constraint(self) -> dict|None:
         """Return the key's value constraints (beyond its type) for the page's suggestion form"""
@@ -564,7 +567,7 @@ class KeySpec:
         text = f"{name} {self.description}".lower()
         search = f"{text} {self.html_search()}".lower()
         out = (f'<article class="key" id="key_{escape(name)}" data-status="{status}" '
-               f'data-required="{required}" data-missing="{self.missing_descriptions()}" '
+               f'data-required="{required}" data-missing="{self.missing_info()}" '
                f'data-text="{escape(text)}" data-search="{escape(search)}">\n')
         # Key name, badges and type
         prefix, _, leaf = name.rpartition('.')
@@ -578,10 +581,17 @@ class KeySpec:
             out += (f'<a class="badge cond" href="#cond_{slug(self.required)}" '
                     f'title="Required for {cond} files">required for: {cond}</a>')
         if self.deprecated:
-            out += ('<span class="badge deprecated" title="Still accepted, but should no '
-                    'longer be used">deprecated</span>')
+            if self.description:
+                out += ('<span class="badge deprecated" title="Still accepted, but should no '
+                        'longer be used">deprecated</span>')
+            else:
+                out += ('<span class="badge unknown" title="Still accepted, but missing a '
+                        'proper specification">unknown</span>')
         elif self.retired:
             out += '<span class="badge retired" title="No longer accepted">retired</span>'
+            if format_key(name) != name:
+                out += ('<span class="badge illegal" title="This key name does not follow the '
+                        'standard naming convention">illegal</span>')
         out += f'<code class="type">{escape(self.html_type())}</code>'
         out += '</div>\n'
         # Description, with a button to suggest changes to the key (except for retired keys)
@@ -848,13 +858,11 @@ class OptionKeySpec(KeySpec):
             "n_other": len(self.old_options) + len(self.bad_options),
         }
 
-    def missing_descriptions(self) -> int:
+    def missing_info(self) -> int:
         """Return the number of descriptions (key and option) that users could suggest"""
-        if self.retired:
-            return 0
         n_opts = sum(1 for opts in (self.val_options, self.old_options)
                      for desc in opts.values() if not desc)
-        return super().missing_descriptions() + n_opts
+        return super().missing_info() + n_opts
 
     def html_option_row(self, opt, desc: str, status: str) -> str:
         """Return an HTML table row for one option"""
@@ -1308,15 +1316,20 @@ def replaced_key_html(name: str) -> str:
     target = replaced_keys[name]
     prefix, _, leaf = name.rpartition('.')
     text = f"{name} {target}".lower()
-    return (
+    out = (
         f'<article class="key replaced" id="key_{escape(name)}" data-status="replaced" '
         f'data-required="no" data-text="{escape(text)}" data-search="{escape(text)}">\n'
         f'<div class="key-head"><a class="key-name" href="#key_{escape(name)}">'
         f'<span class="prefix">{escape(prefix)}.</span>{escape(leaf)}</a>'
+    )
+    if format_key(name) != name:
+        out += '<span class="badge illegal">illegal</span>'
+    out += (
         f'<span class="badge replaced">replaced</span></div>\n'
         f'<p class="key-desc">Replaced by <a class="key-link" href="#key_{escape(target)}">'
         f'{escape(target)}</a></p>\n</article>\n'
     )
+    return out
 
 def conditions_html() -> str:
     """Return an HTML table describing the conditional requirements"""
@@ -1355,7 +1368,7 @@ def html() -> str:
             counts["current"] += 1
         if key.absolute:
             counts["required"] += 1
-        counts["missing"] += key.missing_descriptions()
+        counts["missing"] += key.missing_info()
     counts["replaced"] = len(replaced_keys)
     counts["categories"] = sum(1 for name, cat in categories.items()
                                if name is not None and not cat.retired)

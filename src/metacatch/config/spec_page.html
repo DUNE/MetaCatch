@@ -304,7 +304,9 @@
   .badge.req { background: var(--accent); color: var(--surface); }
   .badge.cond { background: var(--accent-soft); color: var(--accent); }
   .badge.deprecated { background: var(--amber-soft); color: var(--amber); }
+  .badge.unknown { background: var(--amber-soft); color: var(--amber); }
   .badge.retired { background: var(--red-soft); color: var(--red); }
+  .badge.illegal { background: var(--red-soft); color: var(--red); }
   .badge.replaced { background: var(--gray-soft); color: var(--muted); }
   .badge.open { background: var(--green-soft); color: var(--green); }
   .badge.restricted { background: var(--purple-soft); color: var(--purple); }
@@ -447,9 +449,9 @@
     <kbd>/</kbd>
   </label>
   <label class="toggle"><input type="checkbox" id="f-required"> Required only</label>
-  <label class="toggle"><input type="checkbox" id="f-deprecated" checked> Deprecated</label>
+  <label class="toggle"><input type="checkbox" id="f-deprecated" checked> Deprecated &amp; unknown</label>
   <label class="toggle"><input type="checkbox" id="f-retired"> Retired &amp; replaced</label>
-  <label class="toggle" title="Show only keys and values that have no description yet"><input type="checkbox" id="f-missing"> Needs description</label>
+  <label class="toggle" title="Show only keys and values that have no description yet"><input type="checkbox" id="f-missing"> Missing info</label>
   <button class="btn" id="expand" type="button">Expand options</button>
   <span class="result-count" id="result-count"></span>
 </div>
@@ -472,12 +474,14 @@
         <span><span class="badge req">required</span></span><span>Must be present in every file.</span>
         <span><span class="badge cond">required for: …</span></span><span>Must be present when the named condition (below) applies.</span>
         <span><span class="badge deprecated">deprecated</span></span><span>Still accepted, but should not be used in new files.</span>
+        <span><span class="badge unknown">unknown</span></span><span>Still accepted, but missing a proper specification.</span>
         <span><span class="badge retired">retired</span></span><span>No longer accepted.</span>
+        <span><span class="badge illegal">illegal</span></span><span>Incorrect key naming convention.</span>
         <span><span class="badge replaced">replaced</span></span><span>Renamed, use the replacement instead.</span>
         <span><span class="badge open">open</span> <span class="badge restricted">restricted</span></span><span>Open categories accept keys that aren't listed here. Restricted categories accept only the listed keys.</span>
       </div>
       <h3>Help fill in missing descriptions</h3>
-      <p>Some keys and values don't have a description yet. Turn on <strong>Needs description</strong> to find them, then click <strong>Suggest edit</strong> on the key. You can suggest its description, type, status, the values it accepts, and descriptions for those values. Your suggestions are saved in this browser until you submit them together as a GitHub issue, which needs a GitHub account. A maintainer will review them before they're added to the specification.</p>
+      <p>Some keys and values don't have a description yet. Turn on <strong>Missing info</strong> to find them, then click <strong>Suggest edit</strong> on the key. You can suggest its description, type, status, the values it accepts, and descriptions for those values. Your suggestions are saved in this browser until you submit them together as a GitHub issue, which needs a GitHub account. A maintainer will review them before they're added to the specification.</p>
       <h3>Requirement conditions</h3>
       {{CONDITIONS}}
     </section>
