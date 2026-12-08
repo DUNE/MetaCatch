@@ -3,15 +3,17 @@ Utility for catching errors in DUNE file metadata
 
 ## MetaData Specification
 
-MetaCatch includes a fairly comprehensive metadata specification, defined here:
+MetaCatch includes a fairly comprehensive metadata specification.  A web viewer (built with the help of Claude) is available here:
+[MetaData Specification](https://dune.github.io/MetaCatch)
+The actual master metadata specification is defined in a yaml file, available here:
 [config/specification.yaml](https://github.com/DUNE/MetaCatch/blob/main/src/metacatch/config/specification.yaml)
 
-However, the specification is far from complete, and we could use help fleshing it out by:
-  - Adding definitions for keys that are currently missing them
-  - Adding human-readable descriptions for keys and options
-  - Flagging deprecated and retired keys and mapping them to appropriate replacements (if any)
-  - Reviewing the preliminary categorization of valid, deprecated, and retired options for various keys
-  - Reviewing add adding to the system for conditional key requirements and value cross-checks
+The specification is currently missing a significant amount of information, and we could use help fleshing it out.  The web viewer includes buttons allowing users to suggest edits to the spec and submit them as GitHub issues.  Experts should:
+  - Add definitions for keys that are currently missing them
+  - Add human-readable descriptions for keys and options
+  - Flag deprecated and retired keys and map them to appropriate replacements (if any)
+  - Review the preliminary categorization of valid, deprecated, and retired options for various keys
+  - Review and add to the system for conditional key requirements and value cross-checks
 
 ## Client-Side MetaData Validation
 
