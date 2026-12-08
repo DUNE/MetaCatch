@@ -23,7 +23,7 @@
 # - conditions: Enable conditionally required keys, see the conditions section below.
 
 SYNCHRONIZATION:
-    version:    0.26.12.04
+    version:    0.26.12.08
     optional:   false
     retired:    false
     restricted: false
@@ -493,7 +493,6 @@ core.run_type:
             "ERROR      The namespace should match the run_type for production data"
         "namespace != self and namespace in ['testpro', 'usertests']":
             "WARNING    Test namespace should be changed to match the run_type for production"
-        
 
 core.runs:
     description: "List of run numbers contained in the file"
@@ -863,19 +862,6 @@ dune_data.feshapingtime:
 dune_data.inconsistent_hw_config:
 dune_data.is_fake_data:
 dune_mc.beam_dataset:
-file.category:
-file.gdml:
-file.nu:
-file.pot:
-file.rock:
-file.fireworks4dune.version:
-file.nd_production.version:
-file.gen_location:
-file.processing.status:
-
-# This key was originally 'file.2x2_sim.version', which is a syntax error in MetaCat
-# I cannot query it but it seems related to the other file.* keys
-file.sim_2x2.version:
 
 #--------------------- Last Seen in 2024 - Status Unclear ---------------------#
 
@@ -900,7 +886,6 @@ dune.datataking:
 dune_mc.mixerconfig:
 dune_mc.beam_flux_id:
 dune_mc.generators_version:
-lbnf_mc.horncurrent:
 
 #-------------------- Last Seen in 2022 - Likely Obsolete? --------------------#
 
@@ -981,11 +966,6 @@ dune_mc.beam_polarity:
 origin.worker_id:                   core.process_id
 
 #----------------------------- Last Seen in 2022 ------------------------------#
-
-dune_data.detector_config.object:
-    description: "List of detector config strings, replaced by dune_data.detector_config"
-    type: list[str]
-    status: retired
 
 CATEGORY data_quality:
     description: "Data quality information (last used in 2022)"
@@ -1068,14 +1048,6 @@ online.timestamp:
 
 misc.file_id:
     description: "Replaced by top-level file data 'fid' field"
-    status: retired
-
-file.created_timestamp:
-    description: "Replaced by top-level file data 'created_timestamp' field"
-    status: retired
-
-file.creator:
-    description: "Replaced by top-level file data 'creator' field"
     status: retired
 
 misc.create_date:
@@ -1218,6 +1190,51 @@ mc.liquid_flow:                     dune_mc.liquid_flow
 mc.space_charge:                    dune_mc.space_charge
 mc.with_cosmics:                    dune_mc.with_cosmics
 
+#----------------------------- Bad Capitalization -----------------------------#
+
+DUNE.campaign:                      dune.campaign
+DUNE_data.accouple:                 dune_data.accouple
+DUNE_data.calibpulsemode:           dune_data.calibpulsemode
+DUNE_data.DAQConfigName:            dune_data.daqconfigname
+DUNE_data.detector_config:          dune_data.detector_config
+DUNE_data.febaselinehigh:           dune_data.febaselinehigh
+DUNE_data.fegain:                   dune_data.fegain
+DUNE_data.feleak10x:                dune_data.feleak10x
+DUNE_data.feleakhigh:               dune_data.feleakhigh
+DUNE_data.feshapingtime:            dune_data.feshapingtime
+DUNE_data.inconsistent_hw_config:   dune_data.inconsistent_hw_config
+DUNE_data.is_fake_data:             dune_data.is_fake_data
+DUNE.fcl_name:                      dune.fcl_name
+DUNE.fcl_path:                      dune.fcl_path
+DUNE.fcl_version_tag:               dune.fcl_version_tag
+DUNE.generators:                    dune.generators
+DUNE_MC.beam_energy:                dune_mc.beam_energy
+dune_mc.beam_flux_ID:               dune_mc.beam_flux_id
+DUNE_MC.detector_type:              dune_mc.detector_type
+DUNE_MC.electron_lifetime:          dune_mc.electron_lifetime
+DUNE_MC.generators:                 dune_mc.generators
+DUNE_MC.geometry_version:           dune_mc.geometry_version
+DUNE_MC.liquid_flow:                dune_mc.liquid_flow
+DUNE_MC.name:                       dune_mc.name
+DUNE_MC.space_charge:               dune_mc.space_charge
+DUNE_MC.TopVolume:                  dune_mc.top_volume
+DUNE_MC.with_cosmics:               dune_mc.with_cosmics
+DUNE.requestid:                     dune.requestid
+DUNE.workflow:                      dune.workflow
+MC.liquid_flow:                     dune_mc.liquid_flow
+MC.space_charge:                    dune_mc.space_charge
+MC.with_cosmics:                    dune_mc.with_cosmics
+
+LBNF_MC.HornCurrent:
+    description: "Horn current, (last used in 2023, illegal name)"
+    type: float
+    status: retired
+
+DUNE_data.detector_config.object:
+    description: "List of detector config strings, replaced by dune_data.detector_config"
+    type: list[str]
+    status: retired
+
 #-------------------------------- ArtDAQ Stuff --------------------------------#
 
 CATEGORY artdaq:
@@ -1244,6 +1261,25 @@ CATEGORY dune-raw-data:
 dune-raw-data.version:
 dune-raw-data.timestamp:
 
-#----------------------------- Illegal Key Names ------------------------------#
+#-------------------------------- file.* Keys ---------------------------------#
 
-file.2x2_sim.version:       file.sim_2x2.version
+CATEGORY file:
+    description: "Nonstandard file metadata used for two files in 2024"
+    type: retired
+file.category:
+file.gdml:
+file.nu:
+file.rock:
+file.fireworks4dune.version:
+file.gen_location:
+file.processing.status:
+file.created_timestamp:
+    description: "Replaced by top-level file data 'created_timestamp' field"
+file.creator:
+    description: "Replaced by top-level file data 'creator' field"
+file.2x2_sim.version:
+    description: "NearDet 2x2 simulation version (illegal name)"
+file.ND_Production.version:
+    description: "NearDet production version (bad capitalization)"
+file.POT:
+    description: "Protons on target (bad capitalization)"
