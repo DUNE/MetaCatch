@@ -5,6 +5,7 @@ Utility for catching errors in DUNE file metadata
 
 MetaCatch includes a fairly comprehensive metadata specification.  A web viewer (built with the help of Claude) is available here:
 [MetaData Specification](https://dune.github.io/MetaCatch)
+
 The actual master metadata specification is defined in a yaml file, available here:
 [config/specification.yaml](https://github.com/DUNE/MetaCatch/blob/main/src/metacatch/config/specification.yaml)
 
