@@ -310,6 +310,116 @@
   .badge.restricted { background: var(--purple-soft); color: var(--purple); }
   .badge.default { background: var(--green-soft); color: var(--green); }
 
+  /* ---------- Suggesting edits ---------- */
+  .link-btn {
+    padding: 0; border: none; background: none;
+    font: 13px var(--sans); font-style: normal;
+    color: var(--accent); cursor: pointer;
+  }
+  .link-btn:hover { text-decoration: underline; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+  .btn.primary:hover { color: var(--surface); filter: brightness(1.08); }
+  .suggested { font-style: normal; color: var(--green); }
+  .suggested q { color: var(--text); }
+  .suggested .link-btn { margin-left: 6px; }
+
+  .kform {
+    display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 10px 14px; align-items: start;
+    margin-top: 8px; padding: 14px 16px;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius);
+    font-style: normal; color: var(--text); font-size: 14px;
+  }
+  .kform > .lbl { padding-top: 6px; color: var(--muted); font-size: 13px; }
+  .kform input[type=text], .kform select, .kform textarea {
+    padding: 5px 8px;
+    border: 1px solid var(--border); border-radius: 6px;
+    background: var(--surface); color: var(--text);
+    font: 14px var(--sans);
+  }
+  .kform input[type=text]:focus, .kform select:focus, .kform textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .kform .wide { width: 100%; }
+  .kform textarea { width: 100%; min-height: 54px; resize: vertical; }
+  .kform .line { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .kform .hint { color: var(--faint); font-size: 12.5px; }
+  .kform .radios { display: flex; flex-wrap: wrap; gap: 4px 14px; padding-top: 5px; }
+  .kform .radios label { display: inline-flex; gap: 5px; align-items: center; cursor: pointer; }
+  .kform .sub { grid-column: 2; display: flex; flex-direction: column; gap: 6px; }
+  .kform .opt-row { display: grid; grid-template-columns: minmax(80px, 1fr) minmax(0, 2fr) auto; gap: 6px; }
+  .kform .opt-row .link-btn { color: var(--red); padding: 0 4px; }
+  .kform .range input[type=text] { width: 110px; }
+  .kform .range input.pattern { width: 220px; font-family: var(--mono); font-size: 13px; }
+  .kform .error { grid-column: 2; color: var(--red); font-size: 13px; }
+  .kform .actions { grid-column: 2; display: flex; gap: 8px; }
+  .key-desc-row { display: flex; align-items: baseline; gap: 12px; }
+  .key-desc-row .key-desc { flex: 1; }
+  .edit-btn {
+    flex: none;
+    margin-top: 4px;
+    padding: 2px 10px;
+    border: 1px solid var(--border); border-radius: 999px;
+    background: var(--surface); color: var(--muted);
+    font: 12px var(--sans); cursor: pointer;
+  }
+  .edit-btn::before { content: "✎ "; }
+  .edit-btn:hover, .edit-btn:focus-visible { color: var(--accent); border-color: var(--accent); }
+  .key-edit { margin-top: 6px; font-size: 14px; }
+  .key-edit:empty { display: none; }
+  .suggested .summary { color: var(--muted); font-family: var(--mono); font-size: 12.5px; margin-left: 6px; }
+  .sugg-list .summary { grid-column: 1; font: 12.5px var(--mono); color: var(--faint); }
+
+  .tray {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 20;
+    display: flex; align-items: center; gap: 14px;
+    padding: 10px 12px 10px 18px;
+    background: var(--text); color: var(--bg);
+    border-radius: 999px;
+    box-shadow: 0 6px 24px rgb(0 0 0 / 0.25);
+    font-size: 14px;
+  }
+  .tray .btn { border-radius: 999px; }
+
+  dialog {
+    width: min(720px, calc(100vw - 32px));
+    max-height: calc(100vh - 64px);
+    padding: 0;
+    border: 1px solid var(--border); border-radius: 12px;
+    background: var(--surface); color: var(--text);
+    box-shadow: 0 12px 48px rgb(0 0 0 / 0.3);
+  }
+  dialog::backdrop { background: rgb(0 0 0 / 0.4); }
+  dialog form { display: flex; flex-direction: column; max-height: calc(100vh - 66px); }
+  dialog header, dialog footer { padding: 16px 20px; }
+  dialog header h2 { margin: 0 0 4px; font-size: 18px; }
+  dialog header p { margin: 0; color: var(--muted); font-size: 14px; }
+  dialog .dlg-body { padding: 0 20px; overflow-y: auto; }
+  dialog footer {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end;
+    border-top: 1px solid var(--border); text-align: left;
+  }
+  dialog footer .note { margin-right: auto; font-size: 13px; color: var(--muted); }
+  .sugg-list { list-style: none; margin: 0; padding: 0; }
+  .sugg-list li {
+    display: grid; grid-template-columns: 1fr auto; gap: 2px 12px;
+    padding: 10px 0; border-top: 1px solid var(--border);
+  }
+  .sugg-list li:first-child { border-top: none; }
+  .sugg-list .target { font: 600 13.5px var(--mono); }
+  .sugg-list .target .val { color: var(--muted); font-weight: 400; }
+  .sugg-list .text { grid-column: 1; color: var(--muted); font-size: 14px; }
+  .sugg-list .link-btn { grid-row: 1 / span 2; grid-column: 2; align-self: center; color: var(--red); }
+  .field { display: flex; flex-direction: column; gap: 4px; margin: 14px 0 16px; font-size: 13px; color: var(--muted); }
+  .field input {
+    padding: 7px 10px;
+    border: 1px solid var(--border); border-radius: 6px;
+    background: var(--surface); color: var(--text);
+    font: 14px var(--sans);
+  }
+  .sent {
+    margin: 12px 0 16px; padding: 10px 12px;
+    background: var(--green-soft); color: var(--green);
+    border-radius: 6px; font-size: 14px;
+  }
+
   .empty { text-align: center; color: var(--faint); padding: 48px 0; }
   footer { color: var(--faint); font-size: 13px; text-align: center; padding: 24px; }
 </style>
@@ -326,6 +436,7 @@
     <span class="stat"><b>{{N_RETIRED}}</b>retired</span>
     <span class="stat"><b>{{N_REPLACED}}</b>replaced</span>
     <span class="stat"><b>{{N_CATEGORIES}}</b>categories</span>
+    <a class="stat" href="#" id="stat-missing" title="Show keys and values that need a description"><b>{{N_MISSING}}</b>descriptions missing</a>
   </div>
 </header>
 
@@ -338,6 +449,7 @@
   <label class="toggle"><input type="checkbox" id="f-required"> Required only</label>
   <label class="toggle"><input type="checkbox" id="f-deprecated" checked> Deprecated</label>
   <label class="toggle"><input type="checkbox" id="f-retired"> Retired &amp; replaced</label>
+  <label class="toggle" title="Show only keys and values that have no description yet"><input type="checkbox" id="f-missing"> Needs description</label>
   <button class="btn" id="expand" type="button">Expand options</button>
   <span class="result-count" id="result-count"></span>
 </div>
@@ -364,6 +476,8 @@
         <span><span class="badge replaced">replaced</span></span><span>Renamed, use the replacement instead.</span>
         <span><span class="badge open">open</span> <span class="badge restricted">restricted</span></span><span>Open categories accept keys that aren't listed here. Restricted categories accept only the listed keys.</span>
       </div>
+      <h3>Help fill in missing descriptions</h3>
+      <p>Some keys and values don't have a description yet. Turn on <strong>Needs description</strong> to find them, then click <strong>Suggest edit</strong> on the key. You can suggest its description, type, status, the values it accepts, and descriptions for those values. Your suggestions are saved in this browser until you submit them together as a GitHub issue, which needs a GitHub account. A maintainer will review them before they're added to the specification.</p>
       <h3>Requirement conditions</h3>
       {{CONDITIONS}}
     </section>
@@ -373,6 +487,33 @@
   </main>
 </div>
 
+<div class="tray" id="tray" hidden>
+  <span id="tray-count"></span>
+  <button class="btn primary" type="button" id="tray-review">Review &amp; submit</button>
+</div>
+
+<dialog id="dlg">
+  <form method="dialog">
+    <header>
+      <h2>Submit suggestions</h2>
+      <p>These open as a prefilled issue on GitHub, where you can edit them before submitting. You'll need a GitHub account.</p>
+    </header>
+    <div class="dlg-body">
+      <ul class="sugg-list" id="sugg-list"></ul>
+      <label class="field">Your name or affiliation (optional, included in the issue)
+        <input type="text" id="sugg-name" maxlength="100" autocomplete="name">
+      </label>
+      <p class="sent" id="sent" hidden>Opened GitHub in a new tab. Once you've submitted the issue there, clear your suggestions here.</p>
+    </div>
+    <footer>
+      <span class="note" id="dlg-note"></span>
+      <button class="btn" type="button" id="dlg-clear">Clear all</button>
+      <button class="btn" value="close">Close</button>
+      <button class="btn primary" type="button" id="dlg-submit">Open GitHub issue</button>
+    </footer>
+  </form>
+</dialog>
+
 <footer>Generated from <code>specification.yaml</code> by MetaCatch. Edit the YAML, not this page.</footer>
 
 <script>
@@ -380,7 +521,7 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const search = $('#search');
-  const fReq = $('#f-required'), fDep = $('#f-deprecated'), fRet = $('#f-retired');
+  const fReq = $('#f-required'), fDep = $('#f-deprecated'), fRet = $('#f-retired'), fMiss = $('#f-missing');
   const keys = $$('article.key');
   const cats = $$('section.category').reverse();   // deepest first
   const navItems = new Map($$('#nav li').map(li => [li.dataset.cat, li]));
@@ -389,7 +530,7 @@
 
   function apply() {
     const term = search.value.trim().toLowerCase();
-    const showDep = fDep.checked, showRet = fRet.checked, reqOnly = fReq.checked;
+    const showDep = fDep.checked, showRet = fRet.checked, reqOnly = fReq.checked, missOnly = fMiss.checked;
     let shown = 0;
 
     autoOpened.forEach(d => d.open = false);
@@ -399,7 +540,8 @@
       const st = k.dataset.status;
       let vis = (st !== 'deprecated' || showDep)
              && ((st !== 'retired' && st !== 'replaced') || showRet)
-             && (!reqOnly || k.dataset.required !== 'no');
+             && (!reqOnly || k.dataset.required !== 'no')
+             && (!missOnly || k.dataset.missing > 0);
       if (vis && term) {
         vis = k.dataset.search.includes(term);
         // Matched only on an option: open the option list so the match is visible
@@ -409,16 +551,23 @@
           autoOpened.add(opts);
         }
       }
+      // When looking for missing descriptions, open option lists that have some
+      const opts = $('details.options', k);
+      if (vis && missOnly && opts && !opts.open && $('tr[data-missing]', opts)) {
+        opts.open = true;
+        autoOpened.add(opts);
+      }
       k.hidden = !vis;
       if (vis) shown++;
     }
 
     for (const r of optRows) {
       const st = r.dataset.status;
-      r.hidden = (st === 'retired' && !showRet) || (st === 'deprecated' && !showDep);
+      r.hidden = (st === 'retired' && !showRet) || (st === 'deprecated' && !showDep)
+              || (missOnly && !r.dataset.missing);
     }
 
-    const filtering = term || reqOnly;
+    const filtering = term || reqOnly || missOnly;
     for (const c of cats) {
       const hasKeys = $(':scope > .keys > article.key:not([hidden])', c);
       const hasKids = $(':scope > .subcats > section.category:not([hidden])', c);
@@ -434,9 +583,491 @@
     $('#empty').hidden = shown > 0;
   }
 
+  // ---------- Suggesting descriptions ----------
+  const ISSUE_URL = '{{ISSUE_URL}}';
+  const SPEC_VERSION = '{{VERSION}}';
+  const STORE = 'metacatch-suggestions';
+  const MAX_URL = 7500;   // GitHub rejects much longer prefilled issue URLs
+  const slots = $$('.key-edit');
+  const slotId = el => el.dataset.key;
+  const slotsById = new Map(slots.map(el => [slotId(el), el]));
+  let suggestions = new Map();
+  try {
+    for (const s of JSON.parse(localStorage.getItem(STORE) || '[]')) {
+      // Drop suggestions for keys that are no longer editable (and old per-value suggestions)
+      if (s.value === undefined && slotsById.has(s.id)) suggestions.set(s.id, s);
+    }
+  } catch { /* ignore corrupt storage */ }
+
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify([...suggestions.values()])); } catch { /* private mode */ }
+    renderTray();
+  }
+
+  function el(tag, props = {}, ...kids) {
+    const e = Object.assign(document.createElement(tag), props);
+    e.append(...kids);
+    return e;
+  }
+
+  // Current definition of a key, as published by the generator (description, type, status, constraint)
+  const current = slot => JSON.parse(slot?.dataset.current || '{}');
+
+  // Show a key's suggestion form, its saved suggestion, or nothing
+  function renderSlot(slot, editing = false) {
+    const s = suggestions.get(slotId(slot));
+    slot.replaceChildren();
+    if (editing) {
+      renderKeyForm(slot, s);
+    } else if (s) {
+      const edit = el('button', { type: 'button', className: 'link-btn', textContent: 'edit' });
+      edit.onclick = () => renderSlot(slot, true);
+      const parts = ['Suggested edit: '];
+      if (s.text) parts.push(el('q', { textContent: s.text }));
+      const sum = summarize(s);
+      if (sum) parts.push(el('span', { className: 'summary', textContent: sum }));
+      slot.append(el('span', { className: 'suggested', title: 'Your suggestion, not yet submitted' },
+                     ...parts, edit));
+    }
+    // Hide the key's "Suggest edit" button while its form or suggestion is showing
+    const editBtn = slot.closest('article.key')?.querySelector('.edit-btn');
+    if (editBtn) editBtn.hidden = slot.childElementCount > 0;
+  }
+
+  // ---------- Key suggestions: type and constraints ----------
+  const COLLECTIONS = ['list', 'set', 'dict'];
+  const SCALARS = ['str', 'int', 'float'];
+  const BOOL_PAIRS = [['True', 'False'], ['1', '0'], ["'yes'", "'no'"], ["'y'", "'n'"],
+                      ["'true'", "'false'"], ["'t'", "'f'"], ["'on'", "'off'"]];
+
+  function parseType(t) {
+    const m = /^(list|set|dict)(?:\[(?:(\w+),\s*)?(\w+)\])?$/.exec(t || '');
+    return m ? { base: m[1], key: m[2] || '', val: m[3] || 'any' } : { base: t || 'any', key: '', val: 'any' };
+  }
+  function typeString({ base, key, val }) {
+    if (!COLLECTIONS.includes(base) || val === 'any') return base;
+    return key ? `${base}[${key}, ${val}]` : `${base}[${val}]`;
+  }
+  // YAML literal for a value of the given scalar type
+  const lit = (v, type) => (type === 'int' || type === 'float') ? String(v) : JSON.stringify(v);
+
+  // Canonical form of a constraint, to tell whether a suggestion changes it
+  function canon(c) {
+    if (!c) return 'null';
+    if (c.kind === 'options') {
+      return JSON.stringify(['options', c.options.map(o => [o.value, o.desc || ''])
+        .sort((a, b) => String(a[0]).localeCompare(String(b[0])))]);
+    }
+    if (c.kind === 'range') return JSON.stringify(['range', c.min ?? null, c.max ?? null, c.pattern ?? null]);
+    return JSON.stringify(['bool', c.t, c.f]);
+  }
+
+  // Human-readable description of a constraint
+  function constraintText(c, type) {
+    if (!c) return 'none';
+    if (c.kind === 'options') return `one of ${c.options.length} value${c.options.length === 1 ? '' : 's'}`;
+    if (c.kind === 'bool') return `stored as ${c.t} / ${c.f}`;
+    const parts = [];
+    if (c.min !== undefined && c.max !== undefined) parts.push(`in [${lit(c.min, type)}, ${lit(c.max, type)}]`);
+    else if (c.min !== undefined) parts.push(`>= ${lit(c.min, type)}`);
+    else if (c.max !== undefined) parts.push(`<= ${lit(c.max, type)}`);
+    if (c.pattern !== undefined) parts.push(`~ /${c.pattern}/`);
+    return parts.join(' ');
+  }
+
+  // Differences between two option lists: added, removed, and changed descriptions
+  function optionDiff(a, b) {
+    const before = new Map((a?.kind === 'options' ? a.options : []).map(o => [o.value, o.desc || '']));
+    const after = new Map((b?.kind === 'options' ? b.options : []).map(o => [o.value, o.desc || '']));
+    return {
+      added: [...after].filter(([v]) => !before.has(v)),
+      removed: [...before.keys()].filter(v => !after.has(v)),
+      changed: [...after].filter(([v, d]) => before.has(v) && before.get(v) !== d)
+                         .map(([v, d]) => [v, before.get(v), d]),
+    };
+  }
+
+  const keyType = s => s.type ?? current(slotsById.get(s.id)).type ?? 'any';
+
+  // One-line summary of what a key suggestion changes (besides the description text)
+  function summarize(s) {
+    const cur = current(slotsById.get(s.id));
+    const parts = [];
+    if (s.status) parts.push(`status → ${s.status}`);
+    if (s.type) parts.push(cur.type && cur.type !== 'any' ? `type ${cur.type} → ${s.type}` : `type ${s.type}`);
+    if ('constraint' in s) {
+      if (s.constraint?.kind === 'options' && cur.constraint?.kind === 'options') {
+        const d = optionDiff(cur.constraint, s.constraint);
+        const bits = [];
+        if (d.added.length) bits.push(`+${d.added.length}`);
+        if (d.removed.length) bits.push(`−${d.removed.length}`);
+        if (d.changed.length) bits.push(`${d.changed.length} described`);
+        parts.push(`values ${bits.join(', ')}`);
+      } else if (!s.constraint) {
+        parts.push('no constraints');
+      } else {
+        parts.push(constraintText(s.constraint, keyType(s)));
+      }
+    }
+    if (s.notes) parts.push('+ notes');
+    return parts.join(' · ');
+  }
+
+  // Parse a value typed into the form, returning [value, error]
+  function parseVal(raw, type, what) {
+    const v = raw.trim();
+    if (type === 'int') return /^[+-]?\d+$/.test(v) ? [parseInt(v, 10), null] : [null, `${what} must be a whole number`];
+    if (type === 'float') return v !== '' && Number.isFinite(Number(v)) ? [Number(v), null] : [null, `${what} must be a number`];
+    return [v, null];
+  }
+
+  function renderKeyForm(slot, s) {
+    const cur = current(slot);
+    const curType = cur.type || 'any';
+    const prev = s || {};
+    // Start from the key's current definition, with any saved suggestion on top
+    const start = {
+      text: prev.text ?? cur.desc ?? '',
+      type: prev.type ?? curType,
+      status: prev.status ?? cur.status ?? 'current',
+      constraint: 'constraint' in prev ? prev.constraint : cur.constraint,
+    };
+    const startT = parseType(start.type);
+    const form = el('div', { className: 'kform' });
+    const sel = (opts, value) => {
+      const x = el('select');
+      for (const o of opts) x.append(el('option', { value: o, textContent: o }));
+      x.value = value;
+      return x;
+    };
+
+    // Description
+    const desc = el('input', { type: 'text', className: 'wide', maxLength: 300, value: start.text,
+                               placeholder: 'What does this key record?' });
+    form.append(el('span', { className: 'lbl', textContent: 'Description' }), desc);
+
+    // Type
+    const base = sel(['any', 'str', 'int', 'float', 'bool', 'list', 'set', 'dict'], startT.base);
+    const keyT = sel(['', 'str', 'int', 'float', 'bool'], startT.key);
+    keyT.options[0].textContent = 'any key';
+    const valT = sel(['any', 'str', 'int', 'float', 'bool'], startT.val);
+    const ofLbl = el('span', { className: 'hint', textContent: 'of' });
+    const typeLine = el('div', { className: 'line' }, base, ofLbl, keyT, valT,
+                        el('span', { className: 'hint', textContent: `currently ${curType}` }));
+    form.append(el('span', { className: 'lbl', textContent: 'Type' }), typeLine);
+
+    // Status
+    const status = sel(['current', 'deprecated', 'retired'], start.status);
+    form.append(el('span', { className: 'lbl', textContent: 'Status' }),
+                el('div', { className: 'line' }, status,
+                   el('span', { className: 'hint', textContent: `currently ${cur.status || 'current'}` })));
+
+    // Constraints
+    const pc = start.constraint || {};
+    const cLbl = el('span', { className: 'lbl', textContent: 'Constraints' });
+    const radios = el('div', { className: 'radios' });
+    const kinds = { none: 'None', options: 'Allowed values', range: 'Range / pattern' };
+    const radio = {};
+    const group = 'c' + Math.random().toString(36).slice(2);
+    for (const [k, label] of Object.entries(kinds)) {
+      radio[k] = el('input', { type: 'radio', name: group, value: k });
+      radios.append(el('label', {}, radio[k], label));
+    }
+    radio[pc.kind === 'options' || pc.kind === 'range' ? pc.kind : 'none'].checked = true;
+
+    // Allowed values editor
+    const optBox = el('div', { className: 'sub' });
+    const optRows = el('div', { className: 'sub', style: 'grid-column: auto' });
+    const addOptRow = (v = '', d = '') => {
+      const vi = el('input', { type: 'text', value: v, placeholder: 'value' });
+      const di = el('input', { type: 'text', value: d, placeholder: 'description (optional)' });
+      const rm = el('button', { type: 'button', className: 'link-btn', textContent: '✕', title: 'Remove' });
+      const row = el('div', { className: 'opt-row' }, vi, di, rm);
+      rm.onclick = () => row.remove();
+      optRows.append(row);
+      return vi;
+    };
+    (pc.kind === 'options' ? pc.options : [{ value: '', desc: '' }])
+      .forEach(o => addOptRow(o.value === '' ? '' : String(o.value), o.desc || ''));
+    const addOpt = el('button', { type: 'button', className: 'link-btn', textContent: '+ Add value',
+                                  style: 'align-self: start' });
+    addOpt.onclick = () => addOptRow().focus();
+    optBox.append(optRows, addOpt);
+    if (cur.constraint?.n_other) {
+      optBox.append(el('span', { className: 'hint',
+        textContent: `This key also has ${cur.constraint.n_other} deprecated or retired value(s), not listed here. Describe changes to them under Notes.` }));
+    }
+
+    // Range / pattern editor
+    const minI = el('input', { type: 'text', placeholder: 'min', value: pc.min ?? '' });
+    const maxI = el('input', { type: 'text', placeholder: 'max', value: pc.max ?? '' });
+    const patI = el('input', { type: 'text', className: 'pattern', placeholder: 'regex, e.g. ^run\\d+$', value: pc.pattern ?? '' });
+    const patWrap = el('span', { className: 'line' }, el('span', { className: 'hint', textContent: 'pattern' }), patI);
+    const rangeBox = el('div', { className: 'sub' },
+      el('div', { className: 'line range' }, minI, el('span', { className: 'hint', textContent: 'to' }), maxI, patWrap),
+      el('span', { className: 'hint', textContent: 'Leave any blank. Strings compare alphabetically.' }));
+
+    // Boolean representation (keeping any custom pair the key already uses)
+    const pairs = BOOL_PAIRS.map(p => p.join(' / '));
+    const curPair = pc.kind === 'bool' ? `${pc.t} / ${pc.f}` : 'True / False';
+    if (!pairs.includes(curPair)) pairs.push(curPair);
+    const boolSel = sel(pairs, curPair);
+    const boolLine = el('div', { className: 'line' }, boolSel,
+                        el('span', { className: 'hint', textContent: 'how true / false are stored' }));
+    const boolLbl = el('span', { className: 'lbl', textContent: 'Stored as' });
+    form.append(cLbl, radios, optBox, rangeBox, boolLbl, boolLine);
+
+    // Notes, errors and buttons
+    const notes = el('textarea', { maxLength: 1000, value: prev.notes || '',
+                                   placeholder: 'Anything else, e.g. why this should change, how it relates to other keys, or a default value' });
+    const err = el('div', { className: 'error', hidden: true });
+    const ok = el('button', { type: 'button', className: 'btn primary', textContent: s ? 'Update' : 'Add' });
+    const cancel = el('button', { type: 'button', className: 'btn', textContent: 'Cancel' });
+    form.append(el('span', { className: 'lbl', textContent: 'Notes' }), notes, err,
+                el('div', { className: 'actions' }, ok, cancel));
+    if (s) {
+      const del = el('button', { type: 'button', className: 'btn', textContent: 'Remove', style: 'margin-left: auto' });
+      del.onclick = () => { suggestions.delete(slotId(slot)); save(); renderSlot(slot); };
+      form.lastChild.append(del);
+    }
+
+    const kind = () => Object.keys(radio).find(k => radio[k].checked);
+    function sync() {
+      const b = base.value, coll = COLLECTIONS.includes(b), scalar = SCALARS.includes(b);
+      ofLbl.hidden = valT.hidden = !coll;
+      keyT.hidden = b !== 'dict';
+      cLbl.hidden = radios.hidden = !scalar;
+      optBox.hidden = !(scalar && kind() === 'options');
+      rangeBox.hidden = !(scalar && kind() === 'range');
+      patWrap.hidden = b !== 'str';
+      boolLbl.hidden = boolLine.hidden = b !== 'bool';
+    }
+    [base, ...Object.values(radio)].forEach(x => x.addEventListener('change', sync));
+    sync();
+
+    // Gather the form into a suggestion holding only what differs from the current definition
+    function collect() {
+      const out = { id: slotId(slot), key: slot.dataset.key };
+      const text = desc.value.trim().replace(/\s+/g, ' ');
+      if (text && text !== (cur.desc || '')) out.text = text;
+      const t = typeString({ base: base.value, key: base.value === 'dict' ? keyT.value : '', val: valT.value });
+      let c = null;
+      if (SCALARS.includes(t) && kind() === 'options') {
+        const options = [], seen = new Set();
+        for (const row of optRows.children) {
+          const [vi, di] = row.querySelectorAll('input');
+          if (!vi.value.trim()) continue;
+          const [v, e] = parseVal(vi.value, t, `Value '${vi.value.trim()}'`);
+          if (e) return { error: e };
+          if (seen.has(v)) return { error: `Value '${v}' is listed twice` };
+          seen.add(v);
+          options.push({ value: v, desc: di.value.trim().replace(/\s+/g, ' ') });
+        }
+        if (!options.length) return { error: 'Add at least one allowed value, or choose another constraint' };
+        c = { kind: 'options', options };
+      } else if (SCALARS.includes(t) && kind() === 'range') {
+        c = { kind: 'range' };
+        for (const [inp, name] of [[minI, 'min'], [maxI, 'max']]) {
+          if (!inp.value.trim()) continue;
+          const [v, e] = parseVal(inp.value, t, name === 'min' ? 'Minimum' : 'Maximum');
+          if (e) return { error: e };
+          c[name] = v;
+        }
+        if (c.min !== undefined && c.max !== undefined && c.min > c.max) return { error: 'Minimum is greater than maximum' };
+        if (t === 'str' && patI.value.trim()) {
+          try { new RegExp(patI.value.trim()); } catch { return { error: 'Pattern is not a valid regular expression' }; }
+          c.pattern = patI.value.trim();
+        }
+        if (Object.keys(c).length === 1) return { error: 'Enter a minimum, maximum or pattern, or choose another constraint' };
+      } else if (t === 'bool' && boolSel.value !== 'True / False') {
+        const [tv, fv] = boolSel.value.split(' / ');
+        c = { kind: 'bool', t: tv, f: fv };
+      }
+      if (t !== curType) out.type = t;
+      if (status.value !== (cur.status || 'current')) out.status = status.value;
+      if (canon(c) !== canon(cur.constraint)) out.constraint = c;
+      const n = notes.value.trim();
+      if (n) out.notes = n;
+      if (Object.keys(out).length === 2) {
+        return { error: 'Nothing has changed yet' };
+      }
+      return out;
+    }
+
+    ok.onclick = () => {
+      const res = collect();
+      if (res.error) { err.textContent = res.error; err.hidden = false; return; }
+      suggestions.set(res.id, res);
+      save();
+      renderSlot(slot);
+    };
+    cancel.onclick = () => renderSlot(slot);
+    form.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { e.stopPropagation(); renderSlot(slot); }
+      else if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); ok.click(); }
+    });
+    slot.append(form);
+    desc.focus();
+  }
+
+  // "Suggest edit" buttons open the form at the bottom of the key
+  for (const btn of $$('.edit-btn')) {
+    btn.onclick = () => {
+      const slot = slotsById.get(btn.dataset.edit);
+      if (slot) renderSlot(slot, true);
+    };
+  }
+
+  function renderTray() {
+    const n = suggestions.size;
+    $('#tray').hidden = n === 0;
+    $('#tray-count').textContent = `${n} suggestion${n === 1 ? '' : 's'}`;
+  }
+
+  // Build the GitHub issue title and Markdown body for the current suggestions
+  function issue() {
+    const list = [...suggestions.values()].sort((a, b) => a.key.localeCompare(b.key));
+    const cell = t => String(t).replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+    const code = v => '`' + cell(v) + '`';
+    const curOf = s => current(slotsById.get(s.id));
+    // Keys that already have some definition get a before/after section; the rest go in a table
+    const hasInfo = c => !!(c.desc || (c.type && c.type !== 'any') || c.constraint);
+    const edits = list.filter(s => hasInfo(curOf(s)));
+    const simple = list.filter(s => !edits.includes(s));
+
+    const title = list.length === 1 ? `Suggested change to ${list[0].key}`
+      : `Metadata spec suggestions for ${list.length} keys`;
+    const lines = [
+      `Suggestions submitted from the [metadata specification viewer](${location.origin}${location.pathname}) (spec version ${SPEC_VERSION}).`,
+    ];
+
+    if (simple.length) {
+      lines.push('', '### New descriptions', '',
+        '| Key | Suggested description | Type, status & constraints |',
+        '| --- | --- | --- |',
+        ...simple.map(s => `| ${code(s.key)} | ${cell(s.text || '')} | ${cell(summarize({ ...s, notes: '' }))} |`));
+    }
+
+    if (edits.length) {
+      lines.push('', '### Changes to existing keys');
+      for (const s of edits) {
+        const cur = curOf(s);
+        const type = keyType(s);
+        lines.push('', `#### ${code(s.key)}`, '', '| | Current | Suggested |', '| --- | --- | --- |');
+        if (s.text) lines.push(`| Description | ${cell(cur.desc || '—')} | ${cell(s.text)} |`);
+        if (s.type) lines.push(`| Type | ${code(cur.type || 'any')} | ${code(s.type)} |`);
+        if (s.status) lines.push(`| Status | ${cur.status} | ${s.status} |`);
+        if ('constraint' in s) {
+          lines.push(`| Constraints | ${cell(constraintText(cur.constraint, cur.type))} | ${cell(constraintText(s.constraint, type))} |`);
+          if (s.constraint?.kind === 'options' && cur.constraint?.kind === 'options') {
+            const d = optionDiff(cur.constraint, s.constraint);
+            if (d.added.length) lines.push('', '**Add values:**', ...d.added.map(([v, t]) => `- ${code(lit(v, type))}${t ? ': ' + t : ''}`));
+            if (d.removed.length) lines.push('', '**Remove values:**', ...d.removed.map(v => `- ${code(lit(v, type))}`));
+            if (d.changed.length) lines.push('', '**Change value descriptions:**',
+              ...d.changed.map(([v, a, b]) => `- ${code(lit(v, type))}: ${a ? '"' + a + '"' : '(none)'} → ${b ? '"' + b + '"' : '(none)'}`));
+          }
+        }
+      }
+    }
+
+    const withNotes = list.filter(s => s.notes);
+    if (withNotes.length) {
+      lines.push('', '### Notes');
+      for (const s of withNotes) lines.push('', `**${code(s.key)}**`, '', ...s.notes.split(/\r?\n/).map(l => '> ' + l));
+    }
+    const name = $('#sugg-name').value.trim();
+    if (name) lines.push('', `Submitted by: ${name}`);
+
+    // YAML snippet a maintainer can merge into specification.yaml (changed attributes only)
+    const yaml = [];
+    for (const s of list) {
+      const type = keyType(s);
+      yaml.push(`${s.key}:`);
+      if (s.text) yaml.push(`    description: ${JSON.stringify(s.text)}`);
+      if (s.status) yaml.push(`    status: ${s.status}`);
+      if (s.type) yaml.push(`    type: ${s.type}`);
+      if (!('constraint' in s)) continue;
+      const c = s.constraint;
+      if (!c) yaml.push('    # remove the existing constraints (options/min/max/pattern/values)');
+      if (c?.kind === 'bool') yaml.push(`    values: [${c.t}, ${c.f}]`);
+      if (c?.kind === 'range') {
+        if (c.min !== undefined) yaml.push(`    min: ${lit(c.min, type)}`);
+        if (c.max !== undefined) yaml.push(`    max: ${lit(c.max, type)}`);
+        if (c.pattern !== undefined) yaml.push(`    pattern: ${JSON.stringify(c.pattern)}`);
+      }
+      if (c?.kind === 'options') {
+        yaml.push('    options:');
+        for (const o of c.options) yaml.push(`        ${lit(o.value, type)}: ${o.desc ? JSON.stringify(o.desc) : ''}`.trimEnd());
+      }
+    }
+    lines.push('', '<details><summary>YAML for specification.yaml</summary>', '', '```yaml', ...yaml, '```', '', '</details>');
+    return { title, body: lines.join('\n') };
+  }
+
+  function issueUrl({ title, body }) {
+    return `${ISSUE_URL}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+  }
+
+  const dlg = $('#dlg');
+  function renderDialog() {
+    const ul = $('#sugg-list');
+    ul.replaceChildren();
+    for (const s of suggestions.values()) {
+      const rm = el('button', { type: 'button', className: 'link-btn', textContent: 'Remove' });
+      rm.onclick = () => {
+        suggestions.delete(s.id);
+        save();
+        const slot = slotsById.get(s.id);
+        if (slot) renderSlot(slot);
+        if (suggestions.size) renderDialog(); else dlg.close();
+      };
+      const target = el('a', { className: 'target', href: '#key_' + s.key, textContent: s.key });
+      target.onclick = () => dlg.close();
+      const li = el('li', {}, target, rm);
+      if (s.text) li.append(el('span', { className: 'text', textContent: s.text }));
+      const sum = summarize(s);
+      if (sum) li.append(el('span', { className: 'summary', textContent: sum }));
+      ul.append(li);
+    }
+    const tooLong = issueUrl(issue()).length > MAX_URL;
+    $('#dlg-note').textContent = tooLong
+      ? 'This is too long to prefill, so it will be copied to your clipboard. Paste it into the issue.'
+      : '';
+  }
+
+  $('#tray-review').onclick = () => { $('#sent').hidden = true; renderDialog(); dlg.showModal(); };
+  $('#sugg-name').oninput = renderDialog;
+  $('#dlg-submit').onclick = async () => {
+    const iss = issue();
+    let url = issueUrl(iss);
+    if (url.length > MAX_URL) {
+      try { await navigator.clipboard.writeText(iss.body); }
+      catch { prompt('Copy this text, then paste it into the GitHub issue:', iss.body); }
+      url = issueUrl({ title: iss.title, body: '<!-- Paste the copied suggestions here -->\n' });
+    }
+    window.open(url, '_blank', 'noopener');
+    $('#sent').hidden = false;
+  };
+  $('#dlg-clear').onclick = () => {
+    if (!confirm(`Clear all ${suggestions.size} suggestion${suggestions.size === 1 ? '' : 's'} from this browser?`)) return;
+    suggestions.clear();
+    save();
+    slots.forEach(s => renderSlot(s));
+    dlg.close();
+  };
+  $('#stat-missing').onclick = e => {
+    e.preventDefault();
+    fMiss.checked = true;
+    apply();
+    $('main').scrollIntoView();
+  };
+
+  slots.forEach(s => renderSlot(s));
+  renderTray();
+
   let timer;
   search.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(apply, 80); });
-  [fReq, fDep, fRet].forEach(el => el.addEventListener('change', apply));
+  [fReq, fDep, fRet, fMiss].forEach(el => el.addEventListener('change', apply));
 
   document.addEventListener('keydown', e => {
     if (e.key === '/' && document.activeElement !== search) { e.preventDefault(); search.focus(); search.select(); }
@@ -460,6 +1091,7 @@
     if (st === 'retired' || st === 'replaced') fRet.checked = true;
     if (st === 'deprecated') fDep.checked = true;
     fReq.checked = false;
+    fMiss.checked = false;
     search.value = '';
     apply();
     el.scrollIntoView();

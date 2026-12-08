@@ -3,6 +3,7 @@
 import sys
 import re
 import enum
+import json
 from html import escape
 from importlib import resources
 from datetime import datetime, timezone
@@ -533,6 +534,24 @@ class KeySpec:
         """Return extra HTML details shown below the key's description"""
         return ""
 
+    def missing_descriptions(self) -> int:
+        """Return the number of descriptions (key and option) that users could suggest"""
+        return int(not self.description and not self.retired)
+
+    def html_constraint(self) -> dict|None:
+        """Return the key's value constraints (beyond its type) for the page's suggestion form"""
+        return None
+
+    def html_current(self) -> str:
+        """Return the key's current definition as JSON, so suggestions can start from it"""
+        status = "retired" if self.retired else "deprecated" if self.deprecated else "current"
+        return json.dumps({
+            "desc": self.description or "",
+            "type": str(self.type),
+            "status": status,
+            "constraint": self.html_constraint(),
+        })
+
     def html(self, name: str) -> str:
         """Return an HTML representation of the key"""
         if self.retired:
@@ -545,8 +564,8 @@ class KeySpec:
         text = f"{name} {self.description}".lower()
         search = f"{text} {self.html_search()}".lower()
         out = (f'<article class="key" id="key_{escape(name)}" data-status="{status}" '
-               f'data-required="{required}" data-text="{escape(text)}" '
-               f'data-search="{escape(search)}">\n')
+               f'data-required="{required}" data-missing="{self.missing_descriptions()}" '
+               f'data-text="{escape(text)}" data-search="{escape(search)}">\n')
         # Key name, badges and type
         prefix, _, leaf = name.rpartition('.')
         out += '<div class="key-head">'
@@ -565,11 +584,15 @@ class KeySpec:
             out += '<span class="badge retired" title="No longer accepted">retired</span>'
         out += f'<code class="type">{escape(self.html_type())}</code>'
         out += '</div>\n'
-        # Description and any extra details
+        # Description, with a button to suggest changes to the key (except for retired keys)
         if self.description:
-            out += f'<p class="key-desc">{escape(self.description)}</p>\n'
+            desc = f'<p class="key-desc">{escape(self.description)}</p>'
         else:
-            out += '<p class="key-desc none">No description</p>\n'
+            desc = '<p class="key-desc none">No description</p>'
+        if not self.retired:
+            desc += (f'<button type="button" class="edit-btn" data-edit="{escape(name)}" '
+                     f'title="Suggest a change to this key">Suggest edit</button>')
+        out += f'<div class="key-desc-row">{desc}</div>\n'
         meta = []
         if self.default is not None:
             meta.append(f'default <code>{escape(repr(self.default))}</code>')
@@ -587,6 +610,10 @@ class KeySpec:
                 out += '</li>\n'
             out += '</ul>\n'
         out += self.html_extra()
+        # Placeholder where the page script shows the suggestion form or a saved suggestion
+        if not self.retired:
+            out += (f'<div class="key-edit" data-key="{escape(name)}" '
+                    f'data-current="{escape(self.html_current())}"></div>\n')
         return out + '</article>\n'
 
     def fix(self, value):
@@ -720,6 +747,12 @@ class BoolKeySpec(KeySpec):
         """Return an HTML representation of the key type"""
         return f"bool ({repr(self.true)}, {repr(self.false)})"
 
+    def html_constraint(self) -> dict|None:
+        """Return the key's custom true/false values, if any"""
+        if self.true is True and self.false is False:
+            return None
+        return {"kind": "bool", "t": repr(self.true), "f": repr(self.false)}
+
     def check(self, value) -> tuple[list, EF]:
         """Check if a value is valid for the key"""
         # Check for None values first, since they are not valid booleans
@@ -807,6 +840,35 @@ class OptionKeySpec(KeySpec):
         opts = ChainMap(self.val_options, self.old_options, self.bad_options)
         return " ".join(f"{opt} {desc}" for opt, desc in opts.items())
 
+    def html_constraint(self) -> dict|None:
+        """Return the key's valid options (deprecated and retired options can't be edited)"""
+        return {
+            "kind": "options",
+            "options": [{"value": v, "desc": d} for v, d in sorted(self.val_options.items())],
+            "n_other": len(self.old_options) + len(self.bad_options),
+        }
+
+    def missing_descriptions(self) -> int:
+        """Return the number of descriptions (key and option) that users could suggest"""
+        if self.retired:
+            return 0
+        n_opts = sum(1 for opts in (self.val_options, self.old_options)
+                     for desc in opts.values() if not desc)
+        return super().missing_descriptions() + n_opts
+
+    def html_option_row(self, opt, desc: str, status: str) -> str:
+        """Return an HTML table row for one option"""
+        missing = not desc and status != "retired" and not self.retired
+        missing_attr = ' data-missing="1"' if missing else ''
+        out = f'<tr data-status="{status}"{missing_attr}>'
+        out += f'<td><code>{escape(repr(opt))}</code>'
+        if opt == self.default:
+            out += ' <span class="badge default">default</span>'
+        if status != "current":
+            out += f' <span class="badge {status}">{status}</span>'
+        desc_html = escape(desc) if desc else '<span class="muted">&mdash;</span>'
+        return out + f'</td><td>{desc_html}</td></tr>\n'
+
     def html_extra(self) -> str:
         """Return an HTML table of the key's options"""
         n_opts = len(self.val_options) + len(self.old_options)
@@ -817,25 +879,17 @@ class OptionKeySpec(KeySpec):
             fix_lbl = "1 fix" if n_fixes == 1 else f"{n_fixes} fixes"
             lbl += f' <span class="muted">+ {fix_lbl}</span>'
         out = f'<details class="options"><summary>{lbl}</summary>\n<table>\n'
+        # Put the default value first, then the rest in order of status
         if self.default is not None:
-            out += f'<tr data-status="current"><td><code>{escape(repr(self.default))}</code>'
-            out += ' <span class="badge default">default</span>'
-            desc = self.val_options[self.default]
-            desc_html = escape(desc) if desc else '<span class="muted">&mdash;</span>'
-            out += f'</td><td>{desc_html}</td></tr>\n'
+            out += self.html_option_row(self.default, self.val_options[self.default], "current")
         for opts, status in [
             (self.val_options, "current"),
             (self.old_options, "deprecated"),
             (self.bad_options, "retired"),
         ]:
             for opt, desc in sorted(opts.items()):
-                if opt == self.default:
-                    continue
-                out += f'<tr data-status="{status}"><td><code>{escape(repr(opt))}</code>'
-                if status != "current":
-                    out += f' <span class="badge {status}">{status}</span>'
-                desc_html = escape(desc) if desc else '<span class="muted">&mdash;</span>'
-                out += f'</td><td>{desc_html}</td></tr>\n'
+                if opt != self.default:
+                    out += self.html_option_row(opt, desc, status)
         for bad, replacement in sorted(self.fixes.items()):
             if bad is None:
                 continue
@@ -922,6 +976,14 @@ class ParamKeySpec(KeySpec):
         if self.pattern is not None:
             out["pattern"] = self.pattern
         return out
+
+    def html_constraint(self) -> dict|None:
+        """Return the key's range and pattern, if any"""
+        out = {"kind": "range"}
+        for name in ("min", "max", "pattern"):
+            if (val := getattr(self, name)) is not None:
+                out[name] = val
+        return out if len(out) > 1 else None
 
     def html_type(self) -> str:
         """Return an HTML representation of the key's type"""
@@ -1234,6 +1296,9 @@ def export() -> dict:
         print(f"Skipping {len(optional)} optional categories:\n  {cats}")
     return out
 
+# Where suggestions submitted from the HTML page are sent (as a prefilled GitHub issue)
+ISSUE_URL = "https://github.com/DUNE/MetaCatch/issues/new"
+
 def slug(text: str) -> str:
     """Convert arbitrary text (e.g. a condition name) into a string usable as an HTML id"""
     return re.sub(r'[^A-Za-z0-9_.]+', '-', text).strip('-').lower()
@@ -1290,6 +1355,7 @@ def html() -> str:
             counts["current"] += 1
         if key.absolute:
             counts["required"] += 1
+        counts["missing"] += key.missing_descriptions()
     counts["replaced"] = len(replaced_keys)
     counts["categories"] = sum(1 for name, cat in categories.items()
                                if name is not None and not cat.retired)
@@ -1300,6 +1366,7 @@ def html() -> str:
         "VERSION":      escape(str(synchronization.get("client_spec", "unknown"))),
         "GENERATED":    datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         "PKG_VERSION":  escape(__version__),
+        "ISSUE_URL":    ISSUE_URL,
         "NAV":          "".join(cat.html_nav() for cat in top_cats),
         "CONDITIONS":   conditions_html(),
         "CATEGORIES":   "".join(cat.html() for cat in top_cats),
