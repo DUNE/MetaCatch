@@ -497,8 +497,8 @@
         <span><span class="badge replaced">replaced</span></span><span>Renamed, use the replacement instead.</span>
         <span><span class="badge open">open</span> <span class="badge restricted">restricted</span></span><span>Open categories accept keys that aren't listed here. Restricted categories accept only the listed keys.</span>
       </div>
-      <h3>Help fill in missing descriptions</h3>
-      <p>Some keys and values don't have a description yet. Turn on <strong>Missing info</strong> to find them, then click <strong>Suggest edit</strong> on the key. You can suggest its description, type, status, the values it accepts, and descriptions for those values. Your suggestions are saved in this browser until you submit them together as a GitHub issue, which needs a GitHub account. A maintainer will review them before they're added to the specification.</p>
+      <h3>Help fill in missing information</h3>
+      <p>Many keys and values are missing information, turn on <strong>Missing info</strong> to find them. Click <strong>Suggest edit</strong> on a key to add a description, type, status, constraints or specific values it accepts, and descriptions for those values. Your suggestions are saved in this browser until you submit them together as a GitHub issue (which requires a GitHub account). A maintainer will review them before they're added to the specification.</p>
       <h3>Requirement conditions</h3>
       {{CONDITIONS}}
     </section>
@@ -796,14 +796,14 @@
     const valT = sel(['any', 'str', 'int', 'float', 'bool'], startT.val);
     const ofLbl = el('span', { className: 'hint', textContent: 'of' });
     const typeLine = el('div', { className: 'line' }, base, ofLbl, keyT, valT,
-                        el('span', { className: 'hint', textContent: `currently ${curType}` }));
+                        el('span', { className: 'hint', textContent: `(was ${curType})` }));
     form.append(el('span', { className: 'lbl', textContent: 'Type' }), typeLine);
 
     // Status
     const status = sel(['current', 'deprecated', 'retired'], start.status);
     form.append(el('span', { className: 'lbl', textContent: 'Status' }),
                 el('div', { className: 'line' }, status,
-                   el('span', { className: 'hint', textContent: `currently ${cur.status || 'current'}` })));
+                   el('span', { className: 'hint', textContent: `(was ${cur.status || 'current'})` })));
 
     // Constraints
     const pc = start.constraint || {};
